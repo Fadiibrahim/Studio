@@ -1,0 +1,2345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Classic Stereo Radio</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='50' fill='%2316120e'/%3E%3Ccircle cx='50' cy='50' r='44' fill='none' stroke='%23d4a853' stroke-width='4'/%3E%3Cpath d='M24 34 H76 M36 34 V70 M36 53 H48 M36 47 C36 39 62 39 62 47 V70' fill='none' stroke='%23f2cb78' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.15/dist/hls.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,500&family=Cairo:wght@600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --walnut-dark: #1c1410;
+      --walnut-mid: #2b1e17;
+      --brass: #d4a853;
+      --amber-glow: #ffb347;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at 20% 10%, #2a211b 0%, #110f0e 55%, #080707 100%);
+      color: #f3ede2;
+      min-height: 100vh;
+    }
+
+    .font-serif-display {
+      font-family: 'Playfair Display', Georgia, serif;
+    }
+
+    .font-mono-dial {
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+    }
+
+    .font-ruqaa-gold {
+      font-family: 'Cairo', 'Segoe UI', Tahoma, sans-serif;
+      font-weight: 700;
+      line-height: 1.4;
+      display: inline-block;
+      color: #f6d372;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
+    }
+
+    .radio-chassis {
+      background: linear-gradient(155deg, #2d2018 0%, #1a120e 55%, #120c09 100%);
+      box-shadow:
+        0 30px 70px -15px rgba(0, 0, 0, 0.9),
+        inset 0 1px 0 rgba(255, 224, 170, 0.18),
+        inset 0 -2px 8px rgba(0, 0, 0, 0.75);
+      border: 1px solid rgba(212, 168, 83, 0.28);
+    }
+
+    .dial-window {
+      background: linear-gradient(180deg, #090b0e 0%, #13171e 100%);
+      box-shadow:
+        inset 0 4px 18px rgba(0, 0, 0, 0.92),
+        0 1px 0 rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(212, 168, 83, 0.28);
+    }
+
+    .water-chamber {
+      background: linear-gradient(180deg, #06090f 0%, #0b111c 70%, #0f1726 100%);
+      box-shadow:
+        inset 0 0 24px rgba(0, 0, 0, 0.95),
+        inset 0 1px 0 rgba(255, 255, 255, 0.12),
+        0 1px 0 rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(212, 168, 83, 0.28);
+    }
+
+    .genre-card {
+      background: linear-gradient(160deg, #242730 0%, #16181e 100%);
+      box-shadow:
+        0 6px 0 #0a0b0e,
+        0 10px 22px rgba(0, 0, 0, 0.55),
+        inset 0 1px 0 rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .genre-card:hover {
+      border-color: rgba(242, 203, 120, 0.55);
+      transform: translateY(-2px);
+    }
+
+    .genre-card:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #0a0b0e, 0 4px 10px rgba(0, 0, 0, 0.5);
+    }
+
+    .preset-btn {
+      background: linear-gradient(180deg, #252830 0%, #181a20 100%);
+      box-shadow:
+        0 4px 0 #0b0c0f,
+        0 6px 14px rgba(0, 0, 0, 0.5),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .preset-btn:hover {
+      border-color: rgba(212, 168, 83, 0.45);
+      background: linear-gradient(180deg, #2c303a 0%, #1d2027 100%);
+    }
+
+    .preset-btn:active,
+    .preset-btn.is-active {
+      transform: translateY(3px);
+      box-shadow:
+        0 1px 0 #0b0c0f,
+        0 2px 6px rgba(0, 0, 0, 0.5),
+        inset 0 2px 6px rgba(0, 0, 0, 0.65);
+    }
+
+    .preset-btn.is-active {
+      background: linear-gradient(180deg, #2d2416 0%, #1d170e 100%);
+      border-color: rgba(242, 203, 120, 0.78);
+      box-shadow:
+        0 1px 0 #0b0c0f,
+        0 0 20px rgba(255, 179, 71, 0.24),
+        inset 0 2px 8px rgba(0, 0, 0, 0.65);
+    }
+
+    .power-btn {
+      background: radial-gradient(circle at 35% 30%, #f2cb78 0%, #c8963e 65%, #946a22 100%);
+      color: #18120c;
+      box-shadow:
+        0 5px 0 #664713,
+        0 10px 22px rgba(0, 0, 0, 0.65),
+        inset 0 1px 1px rgba(255, 255, 255, 0.65);
+      transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.2s ease;
+    }
+
+    .power-btn:hover {
+      filter: brightness(1.06);
+    }
+
+    .power-btn:active {
+      transform: translateY(3px);
+      box-shadow:
+        0 2px 0 #664713,
+        0 4px 10px rgba(0, 0, 0, 0.65),
+        inset 0 2px 4px rgba(0, 0, 0, 0.35);
+    }
+
+    .power-btn.is-playing {
+      box-shadow:
+        0 5px 0 #664713,
+        0 0 28px rgba(255, 179, 71, 0.48),
+        inset 0 1px 1px rgba(255, 255, 255, 0.65);
+    }
+
+    input[type="range"].brass-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      border-radius: 999px;
+      background: #0d0f13;
+      border: 1px solid rgba(212, 168, 83, 0.25);
+      outline: none;
+    }
+
+    input[type="range"].brass-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #f6d992, #c49238);
+      border: 1px solid #fff3d1;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.7);
+      cursor: pointer;
+    }
+
+    input[type="range"].brass-slider::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #f6d992, #c49238);
+      border: 1px solid #fff3d1;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.7);
+      cursor: pointer;
+    }
+
+    .dial-needle {
+      transition: left 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes pulse-soft {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.45; }
+    }
+
+    .animate-pulse-soft {
+      animation: pulse-soft 1.4s ease-in-out infinite;
+    }
+
+    /* Vintage Grundig-inspired Boombox & Cassette Deck */
+    .boombox-shell {
+      background: linear-gradient(180deg, #3c3a37 0%, #2a2826 18%, #211f1e 85%, #161514 100%);
+      border: 1px solid rgba(212, 168, 83, 0.35);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.22),
+        inset 0 -3px 10px rgba(0, 0, 0, 0.8),
+        0 18px 40px rgba(0, 0, 0, 0.75);
+    }
+
+    .mech-key {
+      background: linear-gradient(180deg, #d7d3cb 0%, #a8a298 55%, #847e75 100%);
+      color: #181410;
+      border: 1px solid rgba(255, 255, 255, 0.55);
+      border-bottom: 3px solid #4d4841;
+      box-shadow:
+        0 4px 0 #1f1c18,
+        0 6px 12px rgba(0, 0, 0, 0.55),
+        inset 0 1px 0 rgba(255, 255, 255, 0.8);
+      transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.15s ease;
+    }
+    .mech-key:hover { filter: brightness(1.06); }
+    .mech-key:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #1f1c18, 0 2px 5px rgba(0, 0, 0, 0.55);
+    }
+
+    .mech-key-gold {
+      background: linear-gradient(180deg, #f5d384 0%, #d4a042 58%, #a67622 100%);
+      color: #18120c;
+      border: 1px solid rgba(255, 243, 209, 0.7);
+      border-bottom: 3px solid #6b4a10;
+      box-shadow:
+        0 4px 0 #2b1d07,
+        0 6px 14px rgba(0, 0, 0, 0.6),
+        inset 0 1px 0 rgba(255, 255, 255, 0.75);
+      transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.15s ease;
+    }
+    .mech-key-gold:hover { filter: brightness(1.06); }
+    .mech-key-gold:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #2b1d07, 0 2px 6px rgba(0, 0, 0, 0.6);
+    }
+    .mech-key-gold.is-playing {
+      transform: translateY(2px);
+      box-shadow:
+        0 2px 0 #2b1d07,
+        0 0 22px rgba(255, 179, 71, 0.52),
+        inset 0 2px 4px rgba(0, 0, 0, 0.25);
+    }
+
+    .speaker-bay {
+      background: linear-gradient(180deg, #2d2b29 0%, #1d1b1a 100%);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.75);
+    }
+
+    .speaker-grille {
+      background-color: #121213;
+      background-image:
+        radial-gradient(rgba(255, 255, 255, 0.16) 1.2px, transparent 1.2px),
+        radial-gradient(circle at center, rgba(212, 168, 83, 0.14) 0%, rgba(15, 15, 17, 0.92) 56%, #09090a 100%);
+      background-size: 6px 6px, 100% 100%;
+      border: 3px solid #757068;
+      box-shadow:
+        inset 0 0 22px rgba(0, 0, 0, 0.95),
+        0 2px 8px rgba(0, 0, 0, 0.7);
+    }
+
+    .speaker-cone {
+      background: radial-gradient(circle at 38% 35%, #55524d 0%, #242220 42%, #0e0d0c 100%);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 0 12px rgba(0, 0, 0, 0.85);
+    }
+
+    @keyframes speaker-thump {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.045); }
+    }
+
+    .speaker-cone {
+      will-change: transform, box-shadow;
+      transition: transform 0.04s linear;
+    }
+
+    .cassette-bay {
+      background: linear-gradient(180deg, #262422 0%, #181716 100%);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.85);
+    }
+
+    .cassette-window {
+      background: linear-gradient(180deg, #0b0d11 0%, #161922 100%);
+      border: 2px solid #59554e;
+      box-shadow: inset 0 4px 16px rgba(0, 0, 0, 0.95);
+    }
+
+    @keyframes spin-reel {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .tape-reel {
+      animation: spin-reel 2.4s linear infinite;
+      animation-play-state: paused;
+    }
+
+    .is-playing .tape-reel {
+      animation-play-state: running;
+    }
+
+    /* Photorealistic Molded Cassette Shell & 3 Authentic Variations */
+    .cassette-shell-grid {
+      background-color: #18181b;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.045) 1px, transparent 1px),
+        linear-gradient(180deg, #27272a 0%, #141416 60%, #0d0d0f 100%);
+      background-size: 5px 5px, 5px 5px, 100% 100%;
+    }
+    .cassette-shell-clear {
+      background: linear-gradient(155deg, rgba(215, 224, 235, 0.22) 0%, rgba(120, 130, 145, 0.12) 45%, rgba(35, 38, 46, 0.35) 100%);
+      backdrop-filter: blur(2px);
+      box-shadow: inset 0 1px 2px rgba(255,255,255,0.35), inset 0 -2px 6px rgba(0,0,0,0.6), 0 10px 24px rgba(0,0,0,0.85);
+    }
+    .cassette-screw {
+      width: 9px;
+      height: 9px;
+      border-radius: 9999px;
+      background: radial-gradient(circle at 35% 35%, #d4d4d8 0%, #71717a 55%, #27272a 100%);
+      border: 1px solid #09090b;
+      box-shadow: inset 0 1px 1px rgba(255,255,255,0.5), 0 1px 2px rgba(0,0,0,0.8);
+      position: relative;
+    }
+    .cassette-screw::after {
+      content: '+';
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 8px;
+      font-weight: 700;
+      color: #18181b;
+      line-height: 1;
+    }
+    .cassette-bridge {
+      clip-path: polygon(5% 0%, 95% 0%, 100% 100%, 0% 100%);
+    }
+
+    /* 100% Realistic 1980s Silver & Black Boombox Hardware */
+    .boombox-hardware {
+      background:
+        linear-gradient(180deg, #32353a 0%, #17181b 10%, #141518 92%, #090a0c 100%);
+      border: 2px solid #44484f;
+      box-shadow:
+        0 28px 65px rgba(0, 0, 0, 0.92),
+        inset 0 2px 3px rgba(255, 255, 255, 0.22),
+        inset 0 -3px 8px rgba(0, 0, 0, 0.85);
+    }
+    .brushed-silver {
+      background:
+        repeating-linear-gradient(90deg, rgba(255,255,255,0.03) 0px, rgba(255,255,255,0.03) 1px, transparent 1px, transparent 3px),
+        linear-gradient(180deg, #dcdedf 0%, #c4c7ca 42%, #aeb2b6 75%, #9ca0a5 100%);
+      border: 1px solid #e6e8ea;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.85),
+        inset 0 -2px 4px rgba(0, 0, 0, 0.28),
+        0 2px 8px rgba(0, 0, 0, 0.55);
+      color: #181a1d;
+    }
+    .dial-glass-vintage {
+      background: linear-gradient(180deg, #d9d8cf 0%, #ebeae2 48%, #d2d1c7 100%);
+      border: 3px solid #2b2e33;
+      box-shadow:
+        inset 0 3px 10px rgba(0, 0, 0, 0.45),
+        inset 0 -2px 6px rgba(0, 0, 0, 0.2),
+        0 1px 0 rgba(255, 255, 255, 0.35);
+    }
+    .vu-meter-box {
+      background: linear-gradient(180deg, #f3f1e6 0%, #dfdcca 100%);
+      border: 1.5px solid #4b4e54;
+      box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.35);
+    }
+    .vu-needle {
+      transform-origin: bottom center;
+      transition: transform 0.12s ease-out;
+    }
+    .chrome-knob {
+      background:
+        conic-gradient(from 0deg, #f1f3f5, #8f949a, #e5e7eb, #6f747a, #f1f3f5, #8f949a, #e5e7eb);
+      border: 2px solid #3f434a;
+      box-shadow:
+        0 4px 10px rgba(0, 0, 0, 0.75),
+        inset 0 2px 3px rgba(255, 255, 255, 0.85);
+    }
+    .tweeter-louvers {
+      background: repeating-linear-gradient(180deg, #101113 0px, #101113 4px, #686d73 4px, #3b3e44 6px, #101113 7px);
+      border: 1px solid #4b4f56;
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.85);
+    }
+    .speaker-chrome-ring {
+      background: radial-gradient(circle at 30% 30%, #f1f3f5 0%, #9ca1a7 45%, #55595e 100%);
+      padding: 5px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.65), inset 0 1px 2px rgba(255, 255, 255, 0.8);
+    }
+    .piano-deck-key {
+      background: linear-gradient(180deg, #f3f4f6 0%, #c7cbd1 55%, #8f949c 100%);
+      color: #16181c;
+      border: 1px solid #ffffff;
+      border-bottom: 4px solid #4d5158;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      transition: transform 0.08s ease, border-bottom-width 0.08s ease;
+    }
+    .piano-deck-key:active, .piano-deck-key.is-depressed {
+      transform: translateY(3px);
+      border-bottom-width: 1px;
+    }
+    .counter-drum {
+      background: #0d0e11;
+      border: 1.5px solid #494d54;
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.95);
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+  </style>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap" rel="stylesheet" />
+</head>
+<body class="antialiased selection:bg-amber-500/30 selection:text-amber-100">
+  <div class="max-w-5xl mx-auto px-4 py-5 sm:py-8">
+    <main class="radio-chassis rounded-3xl p-4 sm:p-6">
+      <!-- Compact Radio Utility Strip (Mode & Sleep Only) -->
+      <div class="flex flex-wrap items-center justify-end gap-2 pb-3 mb-4 border-b border-amber-500/15">
+          <!-- Sleep Timer -->
+          <div class="flex items-center gap-1.5 bg-stone-900/80 border border-amber-500/25 rounded-full px-3 py-1">
+            <svg class="w-3.5 h-3.5 text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" />
+            </svg>
+            <select
+              id="sleepSelect"
+              aria-label="Sleep Timer"
+              class="bg-transparent text-xs text-stone-200 focus:outline-none cursor-pointer"
+            >
+              <option value="0" class="bg-stone-900">Sleep: Off</option>
+              <option value="15" class="bg-stone-900">Sleep: 15m</option>
+              <option value="30" class="bg-stone-900">Sleep: 30m</option>
+              <option value="60" class="bg-stone-900">Sleep: 60m</option>
+            </select>
+            <span id="sleepCountdown" class="font-mono-dial text-[11px] text-amber-300 hidden"></span>
+          </div>
+      </div>
+
+      <!-- 100% Realistic Vintage Silver & Black Radio-Cassette Boombox -->
+      <section id="boomboxConsole" class="boombox-hardware rounded-2xl p-2.5 sm:p-3.5 mb-5 space-y-2.5 select-none">
+        <!-- Top Compact Station & Status Rail -->
+        <div class="px-2 py-2 rounded-lg bg-[#111215] border border-zinc-700/80 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-[10px] font-mono-dial text-zinc-300">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" data-top-cat="Arabic" class="top-cat-btn px-3 py-1 rounded-md font-sans text-xs sm:text-sm font-semibold bg-amber-500/20 text-amber-200 border border-amber-500/40 cursor-pointer">Arabic · عربي</button>
+              <button type="button" data-top-cat="Classical" class="top-cat-btn px-3 py-1 rounded-md font-sans text-xs sm:text-sm font-semibold bg-zinc-900 text-zinc-300 border border-zinc-700 hover:text-amber-200 cursor-pointer">Classical</button>
+              <button type="button" data-top-cat="Jazz" class="top-cat-btn px-3 py-1 rounded-md font-sans text-xs sm:text-sm font-semibold bg-zinc-900 text-zinc-300 border border-zinc-700 hover:text-amber-200 cursor-pointer">Jazz</button>
+              <button type="button" data-top-cat="News" class="top-cat-btn px-3 py-1 rounded-md font-sans text-xs sm:text-sm font-semibold bg-zinc-900 text-zinc-300 border border-zinc-700 hover:text-amber-200 cursor-pointer">News</button>
+              <button type="button" data-top-cat="French" class="top-cat-btn px-3 py-1 rounded-md font-sans text-xs sm:text-sm font-semibold bg-zinc-900 text-zinc-300 border border-zinc-700 hover:text-amber-200 cursor-pointer">French · Français</button>
+              <button type="button" data-top-cat="English" class="top-cat-btn px-3 py-1 rounded-md font-sans text-xs sm:text-sm font-semibold bg-zinc-900 text-zinc-300 border border-zinc-700 hover:text-amber-200 cursor-pointer">English · Songs</button>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="statusBadge" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-black/70 text-zinc-200 border border-zinc-700">
+                <span id="statusLed" class="w-2 h-2 rounded-full bg-stone-500"></span>
+                <span id="statusText">Ready — Press PLAY</span>
+              </span>
+              <span id="genreBadge" class="hidden">Jazz</span>
+              <span id="bitrateBadge" class="hidden">128 kbps MP3</span>
+              <button id="shuffleTrackBtn" type="button" title="Next Classic Track" class="hidden px-2 py-0.5 rounded bg-zinc-800 hover:bg-zinc-700 text-amber-300 border border-zinc-600 cursor-pointer">
+                🔀 Next Track
+              </button>
+            </div>
+          </div>
+          <!-- Compact Brief Station Buttons (No Descriptions) -->
+          <div id="topStationPills" class="flex flex-wrap items-center gap-1.5 pt-1.5 border-t border-zinc-800/80"></div>
+        </div>
+
+        <!-- Upper Illuminated Glass Tuner Band (Twin VU Meters + FM/SW/MW Scale + Chrome Tuning Knob) -->
+        <div class="brushed-silver rounded-xl p-2 flex items-center gap-2 sm:gap-3">
+          <div class="dial-glass-vintage flex-1 rounded-lg p-2 flex items-center gap-2 sm:gap-3 overflow-hidden">
+            <!-- Twin Analog VU Meters -->
+            <div class="hidden sm:flex items-center gap-1.5 shrink-0">
+              <div class="vu-meter-box w-14 h-11 rounded relative overflow-hidden flex flex-col justify-end items-center pb-0.5">
+                <svg class="w-12 h-7" viewBox="0 0 60 32" aria-hidden="true">
+                  <path d="M8 28 A24 24 0 0 1 52 28" fill="none" stroke="#333" stroke-width="1.2"/>
+                  <path d="M38 10 A24 24 0 0 1 52 28" fill="none" stroke="#dc2626" stroke-width="2"/>
+                </svg>
+                <div id="vuNeedleL" class="vu-needle absolute bottom-1 w-[1.5px] h-8 bg-red-600" style="transform: rotate(-32deg);"></div>
+                <span class="text-[7px] font-bold text-zinc-700 z-10">VU · L</span>
+              </div>
+              <div class="vu-meter-box w-14 h-11 rounded relative overflow-hidden flex flex-col justify-end items-center pb-0.5">
+                <svg class="w-12 h-7" viewBox="0 0 60 32" aria-hidden="true">
+                  <path d="M8 28 A24 24 0 0 1 52 28" fill="none" stroke="#333" stroke-width="1.2"/>
+                  <path d="M38 10 A24 24 0 0 1 52 28" fill="none" stroke="#dc2626" stroke-width="2"/>
+                </svg>
+                <div id="vuNeedleR" class="vu-needle absolute bottom-1 w-[1.5px] h-8 bg-red-600" style="transform: rotate(-28deg);"></div>
+                <span class="text-[7px] font-bold text-zinc-700 z-10">VU · R</span>
+              </div>
+            </div>
+
+            <!-- Cream FM / SW / MW Frequency Scale + Red Tuning Needle -->
+            <div class="flex-1 min-w-0 relative py-0.5">
+              <div class="flex items-baseline justify-between gap-2 mb-0.5">
+                <div class="flex items-baseline gap-1.5 min-w-0">
+                  <span class="text-[9px] font-bold text-red-700 tracking-wider">FM</span>
+                  <span id="dialFreq" class="font-mono-dial text-sm sm:text-base font-bold text-zinc-900">88.5</span>
+                  <span class="text-[9px] font-semibold text-zinc-600">MHz</span>
+                  <span id="stationName" class="text-xs sm:text-sm font-bold text-zinc-900 truncate">— Radio Swiss Jazz</span>
+                </div>
+                <span id="stationMeta" class="hidden md:inline text-[10px] text-zinc-600 truncate max-w-[230px]">Swing, Bebop &amp; Standards</span>
+              </div>
+              <div class="relative h-6 border-y border-zinc-400/80 flex flex-col justify-between px-1">
+                <div class="flex justify-between w-full text-[9px] font-mono-dial font-bold text-zinc-800">
+                  <span>88</span><span>90</span><span>92</span><span>94</span><span>96</span><span>98</span><span>100</span><span>102</span><span>104</span><span>106</span><span>108 MHz</span>
+                </div>
+                <div class="flex justify-between w-full text-[7px] font-mono-dial text-zinc-500">
+                  <span>MW 525</span><span>600</span><span>700</span><span>800</span><span>1000</span><span>1200</span><span>1400</span><span>1600 kHz</span>
+                </div>
+                <div id="dialNeedle" class="dial-needle absolute top-0 bottom-0 w-[2.5px] bg-red-600 shadow-[0_0_6px_rgba(220,38,38,0.85)]" style="left: 10%;"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Large Knurled Chrome Tuning Knob -->
+          <button id="tuningKnobBtn" type="button" title="Turn Dial (Next Station)" class="chrome-knob w-11 h-11 sm:w-14 sm:h-14 rounded-full shrink-0 flex items-center justify-center cursor-pointer active:rotate-45 transition-transform">
+            <span class="w-7 h-7 sm:w-9 sm:h-9 rounded-full bg-gradient-to-br from-zinc-200 to-zinc-400 border border-zinc-500 shadow-inner"></span>
+          </button>
+        </div>
+
+        <!-- Main 3-Bay Boombox Face: Left Silver Speaker | Center LED + Counter + Cassette + 6 Piano Keys | Right Silver Speaker -->
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5 items-stretch">
+          <!-- Left Brushed-Silver Speaker Panel -->
+          <div class="hidden md:flex md:col-span-4 brushed-silver rounded-xl p-2.5 flex-col justify-between gap-2 relative">
+            <div class="flex items-center justify-between gap-2">
+              <div class="tweeter-louvers flex-1 h-9 rounded-md"></div>
+              <div class="flex flex-col items-center justify-center px-1 text-[7px] font-bold text-zinc-700 leading-none">
+                <div class="w-3 h-4 flex flex-col justify-between mb-0.5">
+                  <span class="h-[1.5px] bg-zinc-800 w-full"></span>
+                  <span class="h-[1.5px] bg-zinc-800 w-full"></span>
+                  <span class="h-[1.5px] bg-zinc-800 w-full"></span>
+                  <span class="h-[1.5px] bg-zinc-800 w-full"></span>
+                </div>
+                <span>MIC</span>
+              </div>
+            </div>
+            <div class="flex-1 flex items-center justify-center py-1">
+              <div class="speaker-chrome-ring rounded-full">
+                <div class="w-36 h-36 lg:w-44 lg:h-44 rounded-full speaker-grille flex items-center justify-center">
+                  <div class="speaker-cone w-16 h-16 rounded-full flex items-center justify-center">
+                    <div class="w-6 h-6 rounded-full bg-zinc-400/35 border border-white/25"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Center Bay: LED Level + Tape Counter + Cassette Door + 6 Piano Transport Keys -->
+          <div class="md:col-span-4 bg-[#17191d] rounded-xl p-2 border border-zinc-700 flex flex-col justify-between gap-2">
+            <!-- Top Strip: Bright LED Level Bar -->
+            <div class="brushed-silver rounded-lg px-2 py-1.5 flex items-center justify-between gap-2">
+              <div class="flex-1 bg-zinc-900 rounded px-1.5 py-1 border border-zinc-700 flex items-center gap-1" id="ledMeterBar">
+                <span class="led-seg h-2.5 flex-1 rounded-[1px] bg-emerald-400 opacity-40"></span>
+                <span class="led-seg h-2.5 flex-1 rounded-[1px] bg-emerald-400 opacity-40"></span>
+                <span class="led-seg h-2.5 flex-1 rounded-[1px] bg-emerald-400 opacity-40"></span>
+                <span class="led-seg h-2.5 flex-1 rounded-[1px] bg-emerald-400 opacity-40"></span>
+                <span class="led-seg h-2.5 flex-1 rounded-[1px] bg-amber-300 opacity-40"></span>
+                <span class="led-seg h-2.5 flex-1 rounded-[1px] bg-amber-300 opacity-40"></span>
+                <span class="led-seg h-2.5 flex-1 rounded-[1px] bg-rose-400 opacity-40"></span>
+                <span class="led-seg h-2.5 flex-1 rounded-[1px] bg-rose-400 opacity-40"></span>
+              </div>
+              <span id="stageLed" class="w-2.5 h-2.5 rounded-full bg-stone-500 shrink-0"></span>
+            </div>
+
+            <!-- Realistic Cassette Door & Molded Cassette -->
+            <div class="cassette-window rounded-lg px-2.5 py-2 flex flex-col items-center justify-center gap-1.5 relative">
+              <div class="w-full flex items-center justify-center py-0.5">
+                <svg viewBox="0 0 250 68" class="h-7 sm:h-8 w-auto drop-shadow-[0_1px_2px_rgba(0,0,0,0.85)]" role="img" aria-label="SANYO">
+                  <g fill="#e7e5e4" stroke="#e7e5e4">
+                    <text x="12" y="48" font-family="Arial Black, Impact, sans-serif" font-weight="900" font-style="italic" font-size="40" letter-spacing="-1" stroke="none">SA</text>
+                    <!-- SANYO N with 5 slanted parallel lines -->
+                    <line x1="82" y1="62" x2="96" y2="16" stroke-width="2.1" stroke-linecap="butt"/>
+                    <line x1="87" y1="62" x2="101" y2="16" stroke-width="2.1" stroke-linecap="butt"/>
+                    <line x1="92" y1="62" x2="106" y2="16" stroke-width="2.1" stroke-linecap="butt"/>
+                    <line x1="97" y1="62" x2="111" y2="16" stroke-width="2.1" stroke-linecap="butt"/>
+                    <line x1="102" y1="62" x2="116" y2="16" stroke-width="2.1" stroke-linecap="butt"/>
+                    <polygon points="103,18 113,18 124,48 114,48" stroke="none"/>
+                    <line x1="115" y1="48" x2="129" y2="6" stroke-width="2.1" stroke-linecap="butt"/>
+                    <line x1="120" y1="48" x2="134" y2="6" stroke-width="2.1" stroke-linecap="butt"/>
+                    <line x1="125" y1="48" x2="139" y2="6" stroke-width="2.1" stroke-linecap="butt"/>
+                    <line x1="130" y1="48" x2="144" y2="6" stroke-width="2.1" stroke-linecap="butt"/>
+                    <line x1="135" y1="48" x2="149" y2="6" stroke-width="2.1" stroke-linecap="butt"/>
+                    <text x="138" y="48" font-family="Arial Black, Impact, sans-serif" font-weight="900" font-style="italic" font-size="40" letter-spacing="-1" stroke="none">YO</text>
+                  </g>
+                </svg>
+              </div>
+
+              <div id="cassetteShell" class="cassette-shell-grid relative w-full max-w-[270px] aspect-[100/63] rounded-[8px] border border-zinc-600/80 shadow-[0_10px_22px_rgba(0,0,0,0.9),inset_0_1px_0_rgba(255,255,255,0.18)] px-2.5 pt-2 pb-1 flex flex-col justify-between overflow-hidden">
+                <span class="cassette-screw !absolute top-1 left-1"></span>
+                <span class="cassette-screw !absolute top-1 right-1"></span>
+                <span class="cassette-screw !absolute bottom-1 left-1"></span>
+                <span class="cassette-screw !absolute bottom-1 right-1"></span>
+
+                <div class="mx-4 h-3.5 rounded-[3px] bg-black/35 border border-white/5 shadow-inner"></div>
+
+                <div id="cassetteCenterBand" class="mx-2 rounded-[4px] bg-gradient-to-b from-[#232327] via-[#17171a] to-[#111113] border border-zinc-600/80 px-2 py-1 shadow-inner flex flex-col gap-1">
+                  <div class="relative h-9 rounded-[5px] bg-gradient-to-b from-[#0b0b0d] via-[#151519] to-[#08080a] border border-zinc-600/90 px-1.5 flex items-center justify-between overflow-hidden">
+                    <div class="relative w-10 h-10 rounded-full bg-[#2e160b] border border-[#5a311c]/80 flex items-center justify-center shrink-0 -ml-1">
+                      <svg class="tape-reel w-7 h-7 text-[#f4f2ec]" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+                        <circle cx="20" cy="20" r="15.5" fill="#141312" stroke="#71717a" stroke-width="1.2"/>
+                        <circle cx="20" cy="20" r="9.8" fill="#09090b" stroke="currentColor" stroke-width="1.8"/>
+                        <path d="M20 9.5 L20 13.5 M20 26.5 L20 30.5 M10.9 14.8 L14.4 16.8 M25.6 23.2 L29.1 25.2 M29.1 14.8 L25.6 16.8 M14.4 23.2 L10.9 25.2" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+                        <circle cx="20" cy="20" r="3.4" fill="#27272a" stroke="currentColor" stroke-width="1.2"/>
+                      </svg>
+                    </div>
+                    <div class="flex-1 flex flex-col items-center justify-center px-1">
+                      <div class="w-full h-4 rounded-[2px] bg-zinc-950/90 border border-zinc-700/80 flex items-center justify-around px-1 relative overflow-hidden">
+                        <span class="w-[1px] h-2 bg-zinc-400/60"></span><span class="w-[1px] h-3 bg-zinc-300/75"></span><span class="w-[1px] h-2 bg-zinc-400/50"></span><span class="w-[1px] h-3 bg-zinc-300/75"></span>
+                        <div class="absolute inset-x-0 bottom-0.5 h-[2px] bg-gradient-to-r from-[#4b2312] via-[#8c4f2b] to-[#4b2312]"></div>
+                      </div>
+                    </div>
+                    <div class="relative w-8 h-8 rounded-full bg-[#2e160b] border border-[#5a311c]/80 flex items-center justify-center shrink-0">
+                      <svg class="tape-reel w-7 h-7 text-[#f4f2ec]" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+                        <circle cx="20" cy="20" r="15.5" fill="#141312" stroke="#71717a" stroke-width="1.2"/>
+                        <circle cx="20" cy="20" r="9.8" fill="#09090b" stroke="currentColor" stroke-width="1.8"/>
+                        <path d="M20 9.5 L20 13.5 M20 26.5 L20 30.5 M10.9 14.8 L14.4 16.8 M25.6 23.2 L29.1 25.2 M29.1 14.8 L25.6 16.8 M14.4 23.2 L10.9 25.2" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+                        <circle cx="20" cy="20" r="3.4" fill="#27272a" stroke="currentColor" stroke-width="1.2"/>
+                      </svg>
+                    </div>
+                  </div>
+                  <div id="cassetteSpecStrip" class="flex items-center justify-between rounded-[2px] bg-gradient-to-r from-[#e5e5e7] via-[#d4d4d8] to-[#27272a] px-1.5 py-0.5">
+                    <span id="casBrandLeft" class="text-[7px] font-bold tracking-wider text-zinc-900">◈ TDK</span>
+                    <div class="flex items-center gap-1">
+                      <span id="casBiasText" class="text-[6px] text-zinc-200">High Bias</span>
+                      <span id="casModelCode" class="text-[7.5px] font-extrabold text-orange-400">SA60</span>
+                      <span id="casEqBadge" class="hidden">70μs</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="cassette-bridge mx-auto w-[74%] h-3 bg-gradient-to-b from-[#232327] to-[#0f0f12] border-t border-x border-zinc-600/80 flex items-center justify-around px-3">
+                  <span class="w-1.5 h-1.5 rounded-full bg-zinc-950 border border-zinc-500"></span>
+                  <span class="cassette-screw !w-[6px] !h-[6px]"></span>
+                  <span class="w-3 h-1 rounded-[1px] bg-amber-700/90"></span>
+                  <span class="w-1.5 h-1.5 rounded-full bg-zinc-950 border border-zinc-500"></span>
+                </div>
+              </div>
+              <span id="stageTitle" class="hidden"></span><div id="arabicStageBg" class="hidden"></div><canvas id="stageCanvas" class="hidden"></canvas>
+            </div>
+
+            <!-- 6 Tactile Silver Piano-Key Cassette Transport Buttons -->
+            <div class="bg-[#111216] rounded-lg p-1.5 border border-zinc-700/80">
+              <div class="grid grid-cols-6 gap-1 text-center text-[7px] font-mono-dial text-zinc-400 mb-1">
+                <span>● REC</span><span>◀◀ REW</span><span>▶ PLAY</span><span>▶▶ FF</span><span>■ STOP</span><span>❚❚ PAUSE</span>
+              </div>
+              <div class="grid grid-cols-6 gap-1">
+                <button type="button" id="recDummyBtn" title="Record (Playback Only)" class="piano-deck-key h-8 rounded-[3px] text-[10px] font-bold text-rose-700 cursor-pointer">●</button>
+                <button type="button" id="prevBtn" title="Previous Station / Rewind" class="piano-deck-key h-8 rounded-[3px] text-[10px] font-bold cursor-pointer">◀◀</button>
+                <button type="button" id="playBtn" title="Play / Pause (Space)" class="piano-deck-key h-8 rounded-[3px] text-[10px] font-bold flex items-center justify-center gap-0.5 cursor-pointer">
+                  <svg id="playIcon" class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" /></svg>
+                  <svg id="pauseIcon" class="w-3.5 h-3.5 fill-current hidden" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" /></svg>
+                  <span id="playLabel" class="sr-only">Listen</span>
+                </button>
+                <button type="button" id="nextBtn" title="Next Station / Fast-Forward" class="piano-deck-key h-8 rounded-[3px] text-[10px] font-bold cursor-pointer">▶▶</button>
+                <button type="button" id="stopBtn" title="Stop" class="piano-deck-key h-8 rounded-[3px] text-[10px] font-bold cursor-pointer">■</button>
+                <button type="button" id="pauseDeckBtn" title="Pause" class="piano-deck-key h-8 rounded-[3px] text-[10px] font-bold cursor-pointer">❚❚</button>
+              </div>
+            </div>
+
+            <!-- Full-Width Volume Control Underneath Control Panel -->
+            <div class="bg-[#111216] rounded-lg px-3 py-2 border border-zinc-700/80 flex items-center gap-2.5 w-full">
+              <button id="muteBtn" type="button" title="Mute (M)" class="text-zinc-300 hover:text-amber-300 cursor-pointer shrink-0">
+                <svg id="volIcon" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14" /></svg>
+                <svg id="muteIcon" class="w-4 h-4 hidden text-rose-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6" /></svg>
+              </button>
+              <span class="text-[10px] font-mono-dial font-semibold text-zinc-400 shrink-0">VOL</span>
+              <input id="volumeSlider" type="range" min="0" max="100" value="80" aria-label="Volume" class="brass-slider flex-1 min-w-0 w-full" />
+            </div>
+          </div>
+
+          <!-- Right Brushed-Silver Speaker Panel -->
+          <div class="hidden md:flex md:col-span-4 brushed-silver rounded-xl p-2.5 flex-col justify-between gap-2 relative">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex flex-col items-center justify-center px-1 text-[7px] font-bold text-zinc-700 leading-none">
+                <div class="w-3 h-4 flex flex-col justify-between mb-0.5">
+                  <span class="h-[1.5px] bg-zinc-800 w-full"></span>
+                  <span class="h-[1.5px] bg-zinc-800 w-full"></span>
+                  <span class="h-[1.5px] bg-zinc-800 w-full"></span>
+                  <span class="h-[1.5px] bg-zinc-800 w-full"></span>
+                </div>
+                <span>MIC</span>
+              </div>
+              <div class="tweeter-louvers flex-1 h-9 rounded-md"></div>
+            </div>
+            <div class="flex-1 flex items-center justify-center py-1">
+              <div class="speaker-chrome-ring rounded-full">
+                <div class="w-36 h-36 lg:w-44 lg:h-44 rounded-full speaker-grille flex items-center justify-center">
+                  <div class="speaker-cone w-16 h-16 rounded-full flex items-center justify-center">
+                    <div class="w-6 h-6 rounded-full bg-zinc-400/35 border border-white/25"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Hierarchical Genre & Channel Browser (Hidden for compact all-in-one layout) -->
+      <section class="hidden space-y-4">
+        <!-- Level 1: Genre Hub -->
+        <div id="genreHubView">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <h3 class="text-xs font-semibold uppercase tracking-[0.18em] text-amber-300/90">
+              Select a Radio Category
+            </h3>
+            <div class="flex items-center gap-2">
+              <button type="button" data-open-genre="favorites" class="px-3 py-1 rounded-full text-xs font-medium bg-rose-500/15 text-rose-300 border border-rose-500/30 hover:bg-rose-500/25 transition cursor-pointer">
+                ♥ Favorites (<span id="favCount">0</span>)
+              </button>
+              <button type="button" data-open-genre="all" class="px-3 py-1 rounded-full text-xs font-medium bg-stone-800/80 text-stone-300 border border-stone-700 hover:text-amber-200 transition cursor-pointer">
+                All Channels (21)
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
+            <button type="button" data-open-genre="Classical" class="genre-card rounded-2xl p-4 text-left flex flex-col justify-between gap-3 cursor-pointer">
+              <div class="flex items-center justify-between">
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold uppercase tracking-wider bg-sky-500/15 text-sky-300 border border-sky-500/30">
+                  4 Channels
+                </span>
+                <span class="text-sky-300 text-lg">🎻</span>
+              </div>
+              <div>
+                <h4 class="font-serif-display text-xl text-stone-100">Classical</h4>
+                <p class="text-xs text-stone-400 mt-1">Baroque, Symphonic, Opera &amp; Chamber</p>
+              </div>
+              <div class="text-[11px] font-medium text-sky-300 flex items-center gap-1 pt-1 border-t border-white/5">
+                <span>Browse Classical</span>
+                <span>→</span>
+              </div>
+            </button>
+
+            <button type="button" data-open-genre="Jazz" class="genre-card rounded-2xl p-4 text-left flex flex-col justify-between gap-3 cursor-pointer">
+              <div class="flex items-center justify-between">
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold uppercase tracking-wider bg-amber-500/15 text-amber-300 border border-amber-500/30">
+                  4 Channels
+                </span>
+                <span class="text-amber-300 text-lg">🎷</span>
+              </div>
+              <div>
+                <h4 class="font-serif-display text-xl text-stone-100">Jazz</h4>
+                <p class="text-xs text-stone-400 mt-1">Swing, Bebop, Standards &amp; Modern</p>
+              </div>
+              <div class="text-[11px] font-medium text-amber-300 flex items-center gap-1 pt-1 border-t border-white/5">
+                <span>Browse Jazz</span>
+                <span>→</span>
+              </div>
+            </button>
+
+            <button type="button" data-open-genre="News" class="genre-card rounded-2xl p-4 text-left flex flex-col justify-between gap-3 cursor-pointer">
+              <div class="flex items-center justify-between">
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold uppercase tracking-wider bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                  4 Channels
+                </span>
+                <span class="text-emerald-300 text-lg">🗞️</span>
+              </div>
+              <div>
+                <h4 class="font-serif-display text-xl text-stone-100">News</h4>
+                <p class="text-xs text-stone-400 mt-1">CBC Radio One, BBC World Service &amp; IPR</p>
+              </div>
+              <div class="text-[11px] font-medium text-emerald-300 flex items-center gap-1 pt-1 border-t border-white/5">
+                <span>Browse News</span>
+                <span>→</span>
+              </div>
+            </button>
+
+            <button type="button" data-open-genre="Arabic" class="genre-card rounded-2xl p-4 text-left flex flex-col justify-between gap-3 cursor-pointer">
+              <div class="flex items-center justify-between">
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold uppercase tracking-wider bg-violet-500/15 text-violet-300 border border-violet-500/30">
+                  9 Channels
+                </span>
+                <span class="text-violet-300 text-lg">🌍</span>
+              </div>
+              <div>
+                <h4 class="font-serif-display text-xl text-stone-100">Arabic</h4>
+                <p class="text-xs text-stone-400 mt-1">Fairuz, Rahbaniyat, Zekrayat, Sawt El Ghad &amp; more</p>
+              </div>
+              <div class="text-[11px] font-medium text-violet-300 flex items-center gap-1 pt-1 border-t border-white/5">
+                <span>Browse Arabic</span>
+                <span>→</span>
+              </div>
+            </button>
+
+            <button type="button" data-open-genre="French" class="genre-card rounded-2xl p-4 text-left flex flex-col justify-between gap-3 cursor-pointer">
+              <div class="flex items-center justify-between">
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold uppercase tracking-wider bg-rose-500/15 text-rose-300 border border-rose-500/30">
+                  5 Channels
+                </span>
+                <span class="text-rose-300 text-lg">🇫🇷</span>
+              </div>
+              <div>
+                <h4 class="font-serif-display text-xl text-stone-100">French</h4>
+                <p class="text-xs text-stone-400 mt-1">FIP, FIP Pop, FIP Jazz, FIP World &amp; Musique (Music Only)</p>
+              </div>
+              <div class="text-[11px] font-medium text-rose-300 flex items-center gap-1 pt-1 border-t border-white/5">
+                <span>Browse French</span>
+                <span>→</span>
+              </div>
+            </button>
+
+            <button type="button" data-open-genre="English" class="genre-card rounded-2xl p-4 text-left flex flex-col justify-between gap-3 cursor-pointer">
+              <div class="flex items-center justify-between">
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold uppercase tracking-wider bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">
+                  4 Channels
+                </span>
+                <span class="text-indigo-300 text-lg">🎵</span>
+              </div>
+              <div>
+                <h4 class="font-serif-display text-xl text-stone-100">English</h4>
+                <p class="text-xs text-stone-400 mt-1">Radio Paradise, Indie Pop, 80s &amp; Lounge (Ad-Free Songs)</p>
+              </div>
+              <div class="text-[11px] font-medium text-indigo-300 flex items-center gap-1 pt-1 border-t border-white/5">
+                <span>Browse English</span>
+                <span>→</span>
+              </div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Level 2: Hierarchical Channel List View -->
+        <div id="channelListView" class="hidden space-y-3.5">
+          <div class="flex flex-wrap items-center justify-between gap-3 bg-stone-950/60 p-2.5 rounded-2xl border border-stone-800/80">
+            <div class="flex flex-wrap items-center gap-2">
+              <button
+                id="backToGenresBtn"
+                type="button"
+                class="px-3 py-1.5 rounded-xl text-xs font-medium bg-stone-800 hover:bg-stone-700 text-stone-200 border border-stone-700 transition flex items-center gap-1.5 cursor-pointer"
+              >
+                <span>←</span>
+                <span>Genres</span>
+              </button>
+              <span class="text-stone-600">/</span>
+              <span id="activeGenreHeading" class="font-serif-display text-base text-amber-200 px-1">Jazz</span>
+              <div id="subgenrePills" class="flex flex-wrap items-center gap-1 ml-1"></div>
+            </div>
+
+            <div class="relative flex-1 min-w-[200px] max-w-xs">
+              <svg class="w-3.5 h-3.5 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z" />
+              </svg>
+              <input
+                id="channelSearchInput"
+                type="text"
+                placeholder="Search station, style, or city..."
+                class="w-full bg-stone-900/90 border border-stone-700/80 focus:border-amber-400/60 rounded-xl pl-8 pr-3 py-1.5 text-xs text-stone-100 placeholder-stone-500 focus:outline-none"
+              />
+            </div>
+          </div>
+
+          <div id="channelGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5"></div>
+        </div>
+      </section>
+
+      <!-- Subtle Footer -->
+    </main>
+  </div>
+
+  <!-- Hidden HTML5 Audio Element -->
+  <audio id="radioAudio" preload="none"></audio>
+
+  <script>
+    (function () {
+      const STATIONS = [
+        {
+          id: 'swiss-jazz',
+          preset: 1,
+          freq: '88.5',
+          name: 'Radio Swiss Jazz',
+          genre: 'Jazz',
+          subgenre: 'Standards & Swing',
+          region: 'Switzerland',
+          bitrate: '128 kbps MP3',
+          desc: 'Swing, Bebop, Soul & Standards · Ad-Free',
+          url: 'https://stream.srg-ssr.ch/srgssr/rsj/mp3/128'
+        },
+        {
+          id: 'wbgo-jazz',
+          preset: 2,
+          freq: '88.3',
+          name: 'WBGO 88.3 FM',
+          genre: 'Jazz',
+          subgenre: 'Standards & Swing',
+          region: 'Newark / NYC',
+          bitrate: '128 kbps MP3',
+          desc: 'Classic & Contemporary Public Jazz',
+          url: 'https://ais-sa8.cdnstream1.com/3629_128.mp3'
+        },
+        {
+          id: 'wbgo-hd2',
+          preset: 3,
+          freq: '90.1',
+          name: 'WBGO HD2 Checkout',
+          genre: 'Jazz',
+          subgenre: 'Modern & Global',
+          region: 'Newark / NYC',
+          bitrate: '128 kbps MP3',
+          desc: 'Modern, Avant-Garde & Live Jazz',
+          url: 'https://ais-sa8.cdnstream1.com/3630_128.mp3'
+        },
+        {
+          id: 'concertzender-jazz',
+          preset: 4,
+          freq: '92.7',
+          name: 'World of Jazz',
+          genre: 'Jazz',
+          subgenre: 'Modern & Global',
+          region: 'Netherlands',
+          bitrate: '256 kbps MP3',
+          desc: 'Concertzender · Eclectic Global Jazz',
+          url: 'https://streams.greenhost.nl:8006/jazz'
+        },
+        {
+          id: 'swiss-classic',
+          preset: 5,
+          freq: '96.4',
+          name: 'Radio Swiss Classic',
+          genre: 'Classical',
+          subgenre: 'Masterworks',
+          region: 'Switzerland',
+          bitrate: '128 kbps MP3',
+          desc: 'Baroque to Romantic Masterpieces · Ad-Free',
+          url: 'https://stream.srg-ssr.ch/srgssr/rsc_de/mp3/128'
+        },
+        {
+          id: 'ipr-classical',
+          preset: 6,
+          freq: '98.9',
+          name: 'Iowa Public Classical',
+          genre: 'Classical',
+          subgenre: 'Symphonic & Chamber',
+          region: 'Iowa, USA',
+          bitrate: '128 kbps MP3',
+          desc: 'Orchestral, Chamber & Choral Works',
+          url: 'https://classical-stream.iowapublicradio.org/Classical.mp3'
+        },
+        {
+          id: 'rtbf-musiq3',
+          preset: 7,
+          freq: '101.5',
+          name: 'RTBF Musiq3',
+          genre: 'Classical',
+          subgenre: 'Symphonic & Chamber',
+          region: 'Belgium',
+          bitrate: '128 kbps MP3',
+          desc: 'Symphonic, Opera & Chamber Classics',
+          url: 'https://radios.rtbf.be/musiq3-128.mp3'
+        },
+        {
+          id: 'concertzender-classic',
+          preset: 8,
+          freq: '104.2',
+          name: 'Concertzender Klassiek',
+          genre: 'Classical',
+          subgenre: 'Masterworks',
+          region: 'Netherlands',
+          bitrate: '256 kbps MP3',
+          desc: 'Early Music & Contemporary Masterworks',
+          url: 'https://streams.greenhost.nl:8006/live'
+        },
+        {
+          id: 'cbc-edmonton',
+          preset: 9,
+          freq: '93.9',
+          name: 'CBC Radio One Edmonton',
+          genre: 'News',
+          subgenre: 'Canadian News',
+          region: 'Edmonton, AB',
+          bitrate: 'HLS Live',
+          desc: 'CBC Radio One Alberta · Local & National News',
+          url: 'https://cbcradiolive.akamaized.net/hls/live/2041041/ES_R1MED/master.m3u8'
+        },
+        {
+          id: 'cbc-toronto',
+          preset: 10,
+          freq: '99.1',
+          name: 'CBC Radio One Toronto',
+          genre: 'News',
+          subgenre: 'Canadian News',
+          region: 'Toronto, ON',
+          bitrate: 'HLS Live',
+          desc: 'CBC Radio One Ontario · Flagship News & Talk',
+          url: 'https://cbcradiolive.akamaized.net/hls/live/2041036/ES_R1ETR/master.m3u8'
+        },
+        {
+          id: 'bbc-world',
+          preset: 11,
+          freq: '94.5',
+          name: 'BBC World Service',
+          genre: 'News',
+          subgenre: 'World News',
+          region: 'London, UK',
+          bitrate: 'MP3 Live',
+          desc: '24/7 Global News, Analysis & Documentaries',
+          url: 'https://stream.live.vc.bbcmedia.co.uk/bbc_world_service'
+        },
+        {
+          id: 'ipr-news',
+          preset: 12,
+          freq: '91.7',
+          name: 'Iowa Public Radio News',
+          genre: 'News',
+          subgenre: 'World News',
+          region: 'Iowa, USA',
+          bitrate: '128 kbps MP3',
+          desc: 'NPR & Public Radio News Programming',
+          url: 'https://news-stream.iowapublicradio.org/News.mp3'
+        },
+        {
+          id: 'fairuz-radio',
+          preset: 13,
+          freq: '103.7',
+          name: 'Fairuz Radio (فيروز)',
+          genre: 'Arabic',
+          subgenre: 'Culture & Music',
+          region: 'Lebanon',
+          bitrate: '128 kbps MP3',
+          desc: 'Classic Lebanese & Fairuz Songs 24/7',
+          url: 'https://stream.zeno.fm/9vrahqqfuuhvv'
+        },
+        {
+          id: 'monte-carlo-doualiya',
+          preset: 14,
+          freq: '97.5',
+          name: 'Monte Carlo Doualiya (مونت كارلو الدولية)',
+          genre: 'Arabic',
+          subgenre: 'Arabic News',
+          region: 'Paris / Middle East',
+          bitrate: '128 kbps MP3',
+          desc: 'Arabic News, Culture & Talk',
+          url: 'https://montecarlodoualiya128k.ice.infomaniak.ch/mc-doualiya.mp3'
+        },
+        {
+          id: 'radio-orient',
+          preset: 15,
+          freq: '106.7',
+          name: 'Radio Orient',
+          genre: 'Arabic',
+          subgenre: 'Culture & Music',
+          region: 'Paris / Middle East',
+          bitrate: '128 kbps MP3',
+          desc: 'Arabic & Oriental Music, Culture & Talk',
+          url: 'https://stream.rcs.revma.com/7hnrkawf4p8uv.mp3'
+        },
+        {
+          id: 'rahbaniyat',
+          preset: 16,
+          freq: '102.3',
+          name: 'Rahbaniyat (رحبانيات)',
+          genre: 'Arabic',
+          subgenre: 'Culture & Music',
+          region: 'Lebanon',
+          bitrate: '128 kbps MP3',
+          desc: 'Rahbani Brothers & Classic Lebanese Music',
+          url: 'https://stream.zeno.fm/4g8xck48kfhvv'
+        },
+        {
+          id: 'zekrayat',
+          preset: 17,
+          freq: '100.5',
+          name: 'Zekrayat (ذكريات)',
+          genre: 'Arabic',
+          subgenre: 'Culture & Music',
+          region: 'Lebanon',
+          bitrate: '128 kbps MP3',
+          desc: 'Golden-Era Arabic Nostalgia & Classics',
+          url: 'https://stream.zeno.fm/ctmapun6ot5vv'
+        },
+        {
+          id: 'sawt-el-ghad',
+          preset: 18,
+          freq: '96.7',
+          name: 'Sawt El Ghad (صوت الغد)',
+          genre: 'Arabic',
+          subgenre: 'Culture & Music',
+          region: 'Lebanon',
+          bitrate: '128 kbps MP3',
+          desc: 'Arabic Hits & Contemporary Music',
+          url: 'https://l3.itworkscdn.net/itwaudio/9030/stream'
+        },
+        {
+          id: 'al-bal-radio',
+          preset: 19,
+          freq: '105.1',
+          name: 'Al Bal Radio (راديو عالبال)',
+          genre: 'Arabic',
+          subgenre: 'Culture & Music',
+          region: 'Beirut, Lebanon',
+          bitrate: '128 kbps MP3',
+          desc: 'Arabic 80s, 90s & Classic Favorites',
+          url: 'https://albal-lbnet2.radioca.st/stream'
+        },
+        {
+          id: 'sufi-tarab',
+          preset: 20,
+          freq: '100.8',
+          name: 'Sufi, Tarab & Muwashahat (صوفية وطرب)',
+          genre: 'Arabic',
+          subgenre: 'Culture & Music',
+          region: 'Archive · 50 Classics',
+          bitrate: 'Live Sim Radio',
+          desc: 'Jahida Wehbe, Souad Massi, Ghalia Benali, Fadia Al-Haj, Al-Tuni & more',
+          url: "https://archive.org/download/moharram1965_gmail_20180225_0948/%28%20%D8%A7%D9%84%D8%AD%D9%84%D8%A7%D8%AC%20-%20%D9%88%D8%A7%D9%84%D9%84%D9%87%20%D9%85%D8%A7%20%D8%B7%D9%84%D8%B9%D8%AA%20%D8%B4%D9%85%D8%B3%D9%8C%20%D9%88%20%D9%84%D8%A7%20%D8%BA%D8%B1%D8%A8%D8%AA%20%29.mp3",
+          tracks: [{"title": "الحلاج - والله ما طلعت شمسٌ و لا غربت", "url": "https://archive.org/download/moharram1965_gmail_20180225_0948/%28%20%D8%A7%D9%84%D8%AD%D9%84%D8%A7%D8%AC%20-%20%D9%88%D8%A7%D9%84%D9%84%D9%87%20%D9%85%D8%A7%20%D8%B7%D9%84%D8%B9%D8%AA%20%D8%B4%D9%85%D8%B3%D9%8C%20%D9%88%20%D9%84%D8%A7%20%D8%BA%D8%B1%D8%A8%D8%AA%20%29.mp3"}, {"title": "جاهدة وهبة - رائعة الحلاج إذا هجرتَ", "url": "https://archive.org/download/moharram1965_gmail_20180225_0948/%28%20%D8%AC%D8%A7%D9%87%D8%AF%D8%A9%20%D9%88%D9%87%D8%A8%D8%A9%20-%20%D8%B1%D8%A7%D8%A6%D8%B9%D8%A9%20%D8%A7%D9%84%D8%AD%D9%84%D8%A7%D8%AC%20%D8%A5%D8%B0%D8%A7%20%D9%87%D8%AC%D8%B1%D8%AA%D9%8E%20%29.mp3"}, {"title": "Abdulrahman Mohammed&Mohab Omer - Craziness مهاب عمر و عبدالرحمن محمد-أصابك عشق", "url": "https://archive.org/download/moharram1965_gmail_20180225_0948/Abdulrahman%20Mohammed%26Mohab%20Omer%20-%20Craziness%20%D9%85%D9%87%D8%A7%D8%A8%20%D8%B9%D9%85%D8%B1%20%D9%88%20%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D8%B1%D8%AD%D9%85%D9%86%20%D9%85%D8%AD%D9%85%D8%AF-%D8%A3%D8%B5%D8%A7%D8%A8%D9%83%20%D8%B9%D8%B4%D9%82.mp3"}, {"title": "Ahmad al-Tuni- Alam", "url": "https://archive.org/download/moharram1965_gmail_20180225_0948/Ahmad%20al-Tuni-%20Alam.mp3"}, {"title": "Egyptian Flamenco Fusion Tomatito & Sheik Al Tuni", "url": "https://archive.org/download/moharram1965_gmail_20180225_0948/Egyptian%20Flamenco%20Fusion%20Tomatito%20%26%20Sheik%20Al%20Tuni.mp3"}, {"title": "Fadia Al Haj - Muwashah Ayuha as-Saqi - موشح أيها الساقي", "url": "https://archive.org/download/moharram1965_gmail_20180225_0948/Fadia%20Al%20Haj%20-%20Muwashah%20Ayuha%20as-Saqi%20-%20%D9%85%D9%88%D8%B4%D8%AD%20%D8%A3%D9%8A%D9%87%D8%A7%20%D8%A7%D9%84%D8%B3%D8%A7%D9%82%D9%8A.mp3"}, {"title": "Ghalia Benali - Ya Msafer غالية بن علي - يامسافر", "url": "https://archive.org/download/moharram1965_gmail_20180225_0948/Ghalia%20Benali%20-%20Ya%20Msafer%20%D8%BA%D8%A7%D9%84%D9%8A%D8%A9%20%D8%A8%D9%86%20%D8%B9%D9%84%D9%8A%20-%20%D9%8A%D8%A7%D9%85%D8%B3%D8%A7%D9%81%D8%B1.mp3"}, {"title": "Metkal , El bit bedaa", "url": "https://archive.org/download/moharram1965_gmail_20180225_0948/Metkal%20%2C%20El%20bit%20bedaa.mp3"}, {"title": "Souad Massi - Ghir Enta (سعاد ماسي - غير انت", "url": "https://archive.org/download/moharram1965_gmail_20180225_0948/Souad%20Massi%20-%20Ghir%20Enta%20%28%D8%B3%D8%B9%D8%A7%D8%AF%20%D9%85%D8%A7%D8%B3%D9%8A%20-%20%D8%BA%D9%8A%D8%B1%20%D8%A7%D9%86%D8%AA%20%29.mp3"}, {"title": "Sufi Music (Sukun", "url": "https://archive.org/download/moharram1965_gmail_20180225_0948/Sufi%20Music%20%28Sukun%29.mp3"}, {"title": "Sufi Music Sheikh Ahmed Al Tuni 1", "url": "https://archive.org/download/moharram1965_gmail_20180225_0948/Sufi%20Music%20Sheikh%20Ahmed%20Al%20Tuni%201.mp3"}, {"title": "Sufi Music Sheikh Ahmed Al Tuni 4", "url": "https://archive.org/download/moharram1965_gmail_20180225_0948/Sufi%20Music%20Sheikh%20Ahmed%20Al%20Tuni%204.mp3"}, {"title": "Zaman Fabriq - Daldalan bari زين محمود - متى يشتفى", "url": "https://archive.org/download/moharram1965_gmail_20180225_0948/Zaman%20Fabriq%20-%20Daldalan%20bari%20%D8%B2%D9%8A%D9%86%20%D9%85%D8%AD%D9%85%D9%88%D8%AF%20-%20%D9%85%D8%AA%D9%89%20%D9%8A%D8%B4%D8%AA%D9%81%D9%89.mp3"}, {"title": "أدين بدين الحب ـ فرقة أبن عربي", "url": "https://archive.org/download/moharram1965_gmail_20180225_0948/%D8%A3%D8%AF%D9%8A%D9%86%20%D8%A8%D8%AF%D9%8A%D9%86%20%D8%A7%D9%84%D8%AD%D8%A8%20%D9%80%20%D9%81%D8%B1%D9%82%D8%A9%20%D8%A3%D8%A8%D9%86%20%D8%B9%D8%B1%D8%A8%D9%8A.mp3"}, {"title": "ألا يا أيها الساقي أدر كأسا وناولها", "url": "https://archive.org/download/moharram1965_gmail_20180225_0948/%D8%A3%D9%84%D8%A7%20%D9%8A%D8%A7%20%D8%A3%D9%8A%D9%87%D8%A7%20%D8%A7%D9%84%D8%B3%D8%A7%D9%82%D9%8A%20%D8%A3%D8%AF%D8%B1%20%D9%83%D8%A3%D8%B3%D8%A7%20%D9%88%D9%86%D8%A7%D9%88%D9%84%D9%87%D8%A7.mp3"}, {"title": "ألست انا انا ؟ - جلال الدين الرومي", "url": "https://archive.org/download/moharram1965_gmail_20180225_0948/%D8%A3%D9%84%D8%B3%D8%AA%20%D8%A7%D9%86%D8%A7%20%D8%A7%D9%86%D8%A7%20%D8%9F%20-%20%D8%AC%D9%84%D8%A7%D9%84%20%D8%A7%D9%84%D8%AF%D9%8A%D9%86%20%D8%A7%D9%84%D8%B1%D9%88%D9%85%D9%8A.mp3"}, {"title": "إذا هجرت - جاهدة وهبة الحلاج", "url": "https://archive.org/download/moharram1965_gmail_20180225_0948/%D8%A5%D8%B0%D8%A7%20%D9%87%D8%AC%D8%B1%D8%AA%20-%20%D8%AC%D8%A7%D9%87%D8%AF%D8%A9%20%D9%88%D9%87%D8%A8%D8%A9%20%D8%A7%D9%84%D8%AD%D9%84%D8%A7%D8%AC.mp3"}, {"title": "الشيخ أحمد التونى ......يفوح المسك من قدمه", "url": "https://archive.org/download/moharram1965_gmail_20180225_0948/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%A3%D8%AD%D9%85%D8%AF%20%D8%A7%D9%84%D8%AA%D9%88%D9%86%D9%89%20......%D9%8A%D9%81%D9%88%D8%AD%20%D8%A7%D9%84%D9%85%D8%B3%D9%83%20%D9%85%D9%86%20%D9%82%D8%AF%D9%85%D9%87.mp3"}, {"title": "الشيخ أحمد التوني كريمة ياللي مقامك حلو ومنور", "url": "https://archive.org/download/moharram1965_gmail_20180225_0948/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%A3%D8%AD%D9%85%D8%AF%20%D8%A7%D9%84%D8%AA%D9%88%D9%86%D9%8A%20%D9%83%D8%B1%D9%8A%D9%85%D8%A9%20%D9%8A%D8%A7%D9%84%D9%84%D9%8A%20%D9%85%D9%82%D8%A7%D9%85%D9%83%20%D8%AD%D9%84%D9%88%20%D9%88%D9%85%D9%86%D9%88%D8%B1.mp3"}, {"title": "الشيخ احمد التونى -Sheikh Ahmed El Tuni", "url": "https://archive.org/download/moharram1965_gmail_20180225_0948/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%A7%D8%AD%D9%85%D8%AF%20%D8%A7%D9%84%D8%AA%D9%88%D9%86%D9%89%20-Sheikh%20Ahmed%20El%20Tuni.mp3"}, {"title": "الشيخ احمد التونى ابداع وطرب", "url": "https://archive.org/download/moharram1965_gmail_20180225_0948/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%A7%D8%AD%D9%85%D8%AF%20%D8%A7%D9%84%D8%AA%D9%88%D9%86%D9%89%20%D8%A7%D8%A8%D8%AF%D8%A7%D8%B9%20%D9%88%D8%B7%D8%B1%D8%A8.mp4.mp3"}, {"title": "الشيخ احمد التونى وقمه االابداع والطرب", "url": "https://archive.org/download/moharram1965_gmail_20180225_0948/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%A7%D8%AD%D9%85%D8%AF%20%D8%A7%D9%84%D8%AA%D9%88%D9%86%D9%89%20%D9%88%D9%82%D9%85%D9%87%20%D8%A7%D8%A7%D9%84%D8%A7%D8%A8%D8%AF%D8%A7%D8%B9%20%D9%88%D8%A7%D9%84%D8%B7%D8%B1%D8%A8.mp3"}, {"title": "الشيخ احمد التونى", "url": "https://archive.org/download/moharram1965_gmail_20180225_0948/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%A7%D8%AD%D9%85%D8%AF%20%D8%A7%D9%84%D8%AA%D9%88%D9%86%D9%89.wmv.mp3"}, {"title": "الشيخ احمد التوني .. قلوب العاشقين", "url": "https://archive.org/download/moharram1965_gmail_20180225_0948/%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%A7%D8%AD%D9%85%D8%AF%20%D8%A7%D9%84%D8%AA%D9%88%D9%86%D9%8A%20..%20%D9%82%D9%84%D9%88%D8%A8%20%D8%A7%D9%84%D8%B9%D8%A7%D8%B4%D9%82%D9%8A%D9%86.mp3"}, {"title": "القصيدة الصوفية سلبت ليلى مني العقل", "url": "https://archive.org/download/moharram1965_gmail_20180225_0948/%D8%A7%D9%84%D9%82%D8%B5%D9%8A%D8%AF%D8%A9%20%D8%A7%D9%84%D8%B5%D9%88%D9%81%D9%8A%D8%A9%20%D8%B3%D9%84%D8%A8%D8%AA%20%D9%84%D9%8A%D9%84%D9%89%20%D9%85%D9%86%D9%8A%20%D8%A7%D9%84%D8%B9%D9%82%D9%84.mp3"}, {"title": "اول ماكتب القلم", "url": "https://archive.org/download/moharram1965_gmail_20180225_0948/%D8%A7%D9%88%D9%84%20%D9%85%D8%A7%D9%83%D8%AA%D8%A8%20%D8%A7%D9%84%D9%82%D9%84%D9%85.wmv.mp3"}, {"title": "أحبك حبين - فرقة ابن عربي", "url": "https://archive.org/download/moharram1965_gmail_20180225_0948/%D8%A3%D8%AD%D8%A8%D9%83%20%D8%AD%D8%A8%D9%8A%D9%86%20-%20%D9%81%D8%B1%D9%82%D8%A9%20%D8%A7%D8%A8%D9%86%20%D8%B9%D8%B1%D8%A8%D9%8A.mp3"}, {"title": "تحيي إذا قتلت - فرقة ابن عربي", "url": "https://archive.org/download/moharram1965_gmail_20180225_0948/%D8%AA%D8%AD%D9%8A%D9%8A%20%D8%A5%D8%B0%D8%A7%20%D9%82%D8%AA%D9%84%D8%AA%20-%20%D9%81%D8%B1%D9%82%D8%A9%20%D8%A7%D8%A8%D9%86%20%D8%B9%D8%B1%D8%A8%D9%8A.mp3"}, {"title": "تسجيل لم تسمعه من قبل الشيخ أحمد التوني - أغنية إلى سيدي أبو الحسن (كل القلوب", "url": "https://archive.org/download/moharram1965_gmail_20180225_0948/%D8%AA%D8%B3%D8%AC%D9%8A%D9%84%20%D9%84%D9%85%20%D8%AA%D8%B3%D9%85%D8%B9%D9%87%20%D9%85%D9%86%20%D9%82%D8%A8%D9%84%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%A3%D8%AD%D9%85%D8%AF%20%D8%A7%D9%84%D8%AA%D9%88%D9%86%D9%8A%20-%20%D8%A3%D8%BA%D9%86%D9%8A%D8%A9%20%D8%A5%D9%84%D9%89%20%D8%B3%D9%8A%D8%AF%D9%8A%20%D8%A3%D8%A8%D9%88%20%D8%A7%D9%84%D8%AD%D8%B3%D9%86%20%28%D9%83%D9%84%20%D8%A7%D9%84%D9%82%D9%84%D9%88%D8%A8%29.mp3"}, {"title": "ته دلالاً -ابن الفارض", "url": "https://archive.org/download/moharram1965_gmail_20180225_0948/%D8%AA%D9%87%20%D8%AF%D9%84%D8%A7%D9%84%D8%A7%D9%8B%20-%D8%A7%D8%A8%D9%86%20%D8%A7%D9%84%D9%81%D8%A7%D8%B1%D8%B6.mp3"}, {"title": "جمالات شيحة _ ياما دقت عالراس طبول", "url": "https://archive.org/download/moharram1965_gmail_20180225_0948/%D8%AC%D9%85%D8%A7%D9%84%D8%A7%D8%AA%20%D8%B4%D9%8A%D8%AD%D8%A9%20_%20%D9%8A%D8%A7%D9%85%D8%A7%20%D8%AF%D9%82%D8%AA%20%D8%B9%D8%A7%D9%84%D8%B1%D8%A7%D8%B3%20%D8%B7%D8%A8%D9%88%D9%84.wmv.mp3"}, {"title": "رأيت ربي بعين قلبي - الحلاج", "url": "https://archive.org/download/moharram1965_gmail_20180225_0948/%D8%B1%D8%A3%D9%8A%D8%AA%20%D8%B1%D8%A8%D9%8A%20%D8%A8%D8%B9%D9%8A%D9%86%20%D9%82%D9%84%D8%A8%D9%8A%20-%20%D8%A7%D9%84%D8%AD%D9%84%D8%A7%D8%AC.mp3"}, {"title": "رشيد طه - يا رايح وين مسافر rachid taha- ya rayeh", "url": "https://archive.org/download/moharram1965_gmail_20180225_0948/%D8%B1%D8%B4%D9%8A%D8%AF%20%D8%B7%D9%87%20-%20%D9%8A%D8%A7%20%D8%B1%D8%A7%D9%8A%D8%AD%20%D9%88%D9%8A%D9%86%20%D9%85%D8%B3%D8%A7%D9%81%D8%B1%20rachid%20taha-%20ya%20rayeh.mp3"}, {"title": "رضي المتيم في الهوى بجنونه - فرقة ابن عربي", "url": "https://archive.org/download/moharram1965_gmail_20180225_0948/%D8%B1%D8%B6%D9%8A%20%D8%A7%D9%84%D9%85%D8%AA%D9%8A%D9%85%20%D9%81%D9%8A%20%D8%A7%D9%84%D9%87%D9%88%D9%89%20%D8%A8%D8%AC%D9%86%D9%88%D9%86%D9%87%20-%20%D9%81%D8%B1%D9%82%D8%A9%20%D8%A7%D8%A8%D9%86%20%D8%B9%D8%B1%D8%A8%D9%8A.mp3"}, {"title": "سقانى الغرام روووعه an amazing egyptian song", "url": "https://archive.org/download/moharram1965_gmail_20180225_0948/%D8%B3%D9%82%D8%A7%D9%86%D9%89%20%D8%A7%D9%84%D8%BA%D8%B1%D8%A7%D9%85%20%D8%B1%D9%88%D9%88%D9%88%D8%B9%D9%87%20an%20amazing%20egyptian%20song.mp3"}, {"title": "سلاطين الطرب - أصابك عشق ام رميت بأسهم", "url": "https://archive.org/download/moharram1965_gmail_20180225_0948/%D8%B3%D9%84%D8%A7%D8%B7%D9%8A%D9%86%20%D8%A7%D9%84%D8%B7%D8%B1%D8%A8%20-%20%D8%A3%D8%B5%D8%A7%D8%A8%D9%83%20%D8%B9%D8%B4%D9%82%20%D8%A7%D9%85%20%D8%B1%D9%85%D9%8A%D8%AA%20%D8%A8%D8%A3%D8%B3%D9%87%D9%85.mp3"}, {"title": "سلبت ليلى - فرقة ابن عربي للإنشاد الصوفي", "url": "https://archive.org/download/moharram1965_gmail_20180225_0948/%D8%B3%D9%84%D8%A8%D8%AA%20%D9%84%D9%8A%D9%84%D9%89%20-%20%D9%81%D8%B1%D9%82%D8%A9%20%D8%A7%D8%A8%D9%86%20%D8%B9%D8%B1%D8%A8%D9%8A%20%D9%84%D9%84%D8%A5%D9%86%D8%B4%D8%A7%D8%AF%20%D8%A7%D9%84%D8%B5%D9%88%D9%81%D9%8A.mp3"}, {"title": "سيد عسر المعلاوي - عجبي على ناس 1", "url": "https://archive.org/download/moharram1965_gmail_20180225_0948/%D8%B3%D9%8A%D8%AF%20%D8%B9%D8%B3%D8%B1%20%D8%A7%D9%84%D9%85%D8%B9%D9%84%D8%A7%D9%88%D9%8A%20-%20%D8%B9%D8%AC%D8%A8%D9%8A%20%D8%B9%D9%84%D9%89%20%D9%86%D8%A7%D8%B3%201.mp3"}, {"title": "عجبتُ منك و منـّـي", "url": "https://archive.org/download/moharram1965_gmail_20180225_0948/%D8%B9%D8%AC%D8%A8%D8%AA%D9%8F%20%D9%85%D9%86%D9%83%20%D9%88%20%D9%85%D9%86%D9%80%D9%91%D9%80%D9%8A.mp3"}, {"title": "غاده شبير - موشح إبن زيدون", "url": "https://archive.org/download/moharram1965_gmail_20180225_0948/%D8%BA%D8%A7%D8%AF%D9%87%20%D8%B4%D8%A8%D9%8A%D8%B1%20-%20%D9%85%D9%88%D8%B4%D8%AD%20%D8%A5%D8%A8%D9%86%20%D8%B2%D9%8A%D8%AF%D9%88%D9%86.mp3"}, {"title": "فرقة إبن عربي - لو فهموا دقائق حبِّ ليلى", "url": "https://archive.org/download/moharram1965_gmail_20180225_0948/%D9%81%D8%B1%D9%82%D8%A9%20%D8%A5%D8%A8%D9%86%20%D8%B9%D8%B1%D8%A8%D9%8A%20-%20%D9%84%D9%88%20%D9%81%D9%87%D9%85%D9%88%D8%A7%20%D8%AF%D9%82%D8%A7%D8%A6%D9%82%20%D8%AD%D8%A8%D9%90%D9%91%20%D9%84%D9%8A%D9%84%D9%89.mp3"}, {"title": "فلامنكو صوفي - يا مدد", "url": "https://archive.org/download/moharram1965_gmail_20180225_0948/%D9%81%D9%84%D8%A7%D9%85%D9%86%D9%83%D9%88%20%D8%B5%D9%88%D9%81%D9%8A%20-%20%D9%8A%D8%A7%20%D9%85%D8%AF%D8%AF.mp3"}, {"title": "كايرو ستيبس - الشيخ ايهاب يونس في جنوسيين(Cairo Steps & Sheikh Ehab Younis - Gnossienne No. 1(live", "url": "https://archive.org/download/moharram1965_gmail_20180225_0948/%D9%83%D8%A7%D9%8A%D8%B1%D9%88%20%D8%B3%D8%AA%D9%8A%D8%A8%D8%B3%20-%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%A7%D9%8A%D9%87%D8%A7%D8%A8%20%D9%8A%D9%88%D9%86%D8%B3%20%D9%81%D9%8A%20%D8%AC%D9%86%D9%88%D8%B3%D9%8A%D9%8A%D9%86%28Cairo%20Steps%20%26%20Sheikh%20Ehab%20Younis%20-%20Gnossienne%20No.%201%28live.mp3"}, {"title": "لا تقف بعيدًا عني - فرقة ابن عربي", "url": "https://archive.org/download/moharram1965_gmail_20180225_0948/%D9%84%D8%A7%20%D8%AA%D9%82%D9%81%20%D8%A8%D8%B9%D9%8A%D8%AF%D9%8B%D8%A7%20%D8%B9%D9%86%D9%8A%20-%20%D9%81%D8%B1%D9%82%D8%A9%20%D8%A7%D8%A8%D9%86%20%D8%B9%D8%B1%D8%A8%D9%8A.mp3"}, {"title": "لطفي بوشناق - اسق العطاشما كل من ذاق الصبابة مغرم", "url": "https://archive.org/download/moharram1965_gmail_20180225_0948/%D9%84%D8%B7%D9%81%D9%8A%20%D8%A8%D9%88%D8%B4%D9%86%D8%A7%D9%82%20-%20%D8%A7%D8%B3%D9%82%20%D8%A7%D9%84%D8%B9%D8%B7%D8%A7%D8%B4%D9%85%D8%A7%20%D9%83%D9%84%20%D9%85%D9%86%20%D8%B0%D8%A7%D9%82%20%D8%A7%D9%84%D8%B5%D8%A8%D8%A7%D8%A8%D8%A9%20%D9%85%D8%BA%D8%B1%D9%85.mp3"}, {"title": "لطفي بوشناق - لو كان لي قلبان يا من هواه أعزه وأذلني", "url": "https://archive.org/download/moharram1965_gmail_20180225_0948/%D9%84%D8%B7%D9%81%D9%8A%20%D8%A8%D9%88%D8%B4%D9%86%D8%A7%D9%82%20-%20%D9%84%D9%88%20%D9%83%D8%A7%D9%86%20%D9%84%D9%8A%20%D9%82%D9%84%D8%A8%D8%A7%D9%86%20%D9%8A%D8%A7%20%D9%85%D9%86%20%D9%87%D9%88%D8%A7%D9%87%20%D8%A3%D8%B9%D8%B2%D9%87%20%D9%88%D8%A3%D8%B0%D9%84%D9%86%D9%8A.mp3"}, {"title": "لي حبيب غادة شبير", "url": "https://archive.org/download/moharram1965_gmail_20180225_0948/%D9%84%D9%8A%20%D8%AD%D8%A8%D9%8A%D8%A8%20%D8%BA%D8%A7%D8%AF%D8%A9%20%D8%B4%D8%A8%D9%8A%D8%B1.mp3"}, {"title": "من أروع ما غنت فرقة بن عربي - يا شائقي", "url": "https://archive.org/download/moharram1965_gmail_20180225_0948/%D9%85%D9%86%20%D8%A3%D8%B1%D9%88%D8%B9%20%D9%85%D8%A7%20%D8%BA%D9%86%D8%AA%20%D9%81%D8%B1%D9%82%D8%A9%20%D8%A8%D9%86%20%D8%B9%D8%B1%D8%A8%D9%8A%20-%20%D9%8A%D8%A7%20%D8%B4%D8%A7%D8%A6%D9%82%D9%8A.mp3"}, {"title": "هو الحب فأسلم بالحشا - فرقة ابن عربي", "url": "https://archive.org/download/moharram1965_gmail_20180225_0948/%D9%87%D9%88%20%D8%A7%D9%84%D8%AD%D8%A8%20%D9%81%D8%A3%D8%B3%D9%84%D9%85%20%D8%A8%D8%A7%D9%84%D8%AD%D8%B4%D8%A7%20-%20%D9%81%D8%B1%D9%82%D8%A9%20%D8%A7%D8%A8%D9%86%20%D8%B9%D8%B1%D8%A8%D9%8A.mp3"}, {"title": "يا نسيم الريح - مارسيل خليفة الحلاج", "url": "https://archive.org/download/moharram1965_gmail_20180225_0948/%D9%8A%D8%A7%20%D9%86%D8%B3%D9%8A%D9%85%20%D8%A7%D9%84%D8%B1%D9%8A%D8%AD%20-%20%D9%85%D8%A7%D8%B1%D8%B3%D9%8A%D9%84%20%D8%AE%D9%84%D9%8A%D9%81%D8%A9%20%D8%A7%D9%84%D8%AD%D9%84%D8%A7%D8%AC.mp3"}]
+        },
+        {
+          id: 'arab-classic',
+          preset: 21,
+          freq: '101.1',
+          name: 'Arab Classic (كلاسيكيات عربية)',
+          genre: 'Arabic',
+          subgenre: 'Classic Arabic',
+          region: 'Cairo & Levant · 234 Classics',
+          bitrate: 'Live Sim Radio',
+          desc: 'Umm Kulthum, Abdel Wahab, Asmahan, Abdel Halim, Farid & Faiza Ahmed · 24/7 Random',
+          url: "https://archive.org/download/UmmKulthum_201712/%D8%A3%D8%AC%D9%85%D9%84%206%20%D9%85%D9%82%D8%A7%D8%B7%D8%B9%20%D9%84%D9%80%206%20%D9%85%D9%84%D8%AD%D9%86%D9%8A%D9%86%20%D9%84%D8%AD%D9%86%D9%88%D8%A7%20%D9%84%D8%A3%D9%85%20%D9%83%D9%84%D8%AB%D9%88%D9%85.mp3",
+          tracks: [{"title": "أجمل 6 مقاطع لأم كلثوم (6 Composers Anthology)", "url": "https://archive.org/download/UmmKulthum_201712/%D8%A3%D8%AC%D9%85%D9%84%206%20%D9%85%D9%82%D8%A7%D8%B7%D8%B9%20%D9%84%D9%80%206%20%D9%85%D9%84%D8%AD%D9%86%D9%8A%D9%86%20%D9%84%D8%AD%D9%86%D9%88%D8%A7%20%D9%84%D8%A3%D9%85%20%D9%83%D9%84%D8%AB%D9%88%D9%85.mp3"}, {"title": "أم كلثوم من ألحان محمد عبد الوهاب", "url": "https://archive.org/download/UmmKulthum_201712/%D8%A3%D9%85%20%D9%83%D9%84%D8%AB%D9%88%D9%85%20%D8%AA%D8%A8%D8%AF%D8%B9%20%D9%81%D9%8A%20%D9%85%D9%82%D8%A7%D8%B7%D8%B9%20%D9%85%D8%AE%D8%AA%D8%A7%D8%B1%D8%A9%20%D9%85%D9%86%20%D8%A3%D9%84%D8%AD%D8%A7%D9%86%20%D8%A7%D9%84%D9%85%D9%88%D8%B3%D9%8A%D9%82%D8%A7%D8%B1%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%B9%D8%A8%D8%AF%20%D8%A7%D9%84%D9%88%D9%87%D8%A7%D8%A8%20%28%20Umm%20Kulthum%20%29.mp3"}, {"title": "محمد عبد الوهاب — يا حبيبي انت كل المراد", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/01.mp3"}, {"title": "محمد عبد الوهاب — الحبيب للهجر مايل", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/03.mp3"}, {"title": "محمد عبد الوهاب — سهرت منه الليالي", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/04.mp3"}, {"title": "محمد عبد الوهاب — امتى بس تعود", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/06.mp3"}, {"title": "محمد عبد الوهاب — انطونيو", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/07.mp3"}, {"title": "محمد عبد الوهاب — طقطوقة دار البشاير", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/08.mp3"}, {"title": "محمد عبد الوهاب — مونولوج بالليل يا روحي", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/09.mp3"}, {"title": "محمد عبد الوهاب — فيك عشرة كتشينة", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/10.mp3"}, {"title": "محمد عبد الوهاب — تراعينى قيراط", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/100.mp3"}, {"title": "محمد عبد الوهاب — واللا ما انا سالى", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/102.mp3"}, {"title": "محمد عبد الوهاب — هاجرانى ليه", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/103.mp3"}, {"title": "محمد عبد الوهاب — حب الوطن فرض عليا", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/104.mp3"}, {"title": "محمد عبد الوهاب — عيزك تصد وتهجرني", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/105.mp3"}, {"title": "محمد عبد الوهاب — أخاف عليك من نجوى العيون", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/106.mp3"}, {"title": "محمد عبد الوهاب — يا حبيبي أنت كل المراد", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/107.mp3"}, {"title": "محمد عبد الوهاب — منك يا هاجر دائي", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/108.mp3"}, {"title": "محمد عبد الوهاب — موالين", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/109.mp3"}, {"title": "محمد عبد الوهاب — حكيم عيون", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/11.mp3"}, {"title": "محمد عبد الوهاب — أشكي لمين الهوى", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/110.mp3"}, {"title": "محمد عبد الوهاب — مال الفؤاد ده", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/111.mp3"}, {"title": "محمد عبد الوهاب — شبكوني ونسيوني اوام", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/115.mp3"}, {"title": "محمد عبد الوهاب — أحبك وإنت فاكرني", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/116.mp3"}, {"title": "محمد عبد الوهاب — الحبيب المجهول", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/117.mp3"}, {"title": "محمد عبد الوهاب — الكاس بين إديا", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/118.mp3"}, {"title": "محمد عبد الوهاب — علشان الشوك اللي في الورد", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/119.mp3"}, {"title": "محمد عبد الوهاب — كان الشيطان بيعزم", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/12.mp3"}, {"title": "محمد عبد الوهاب — فين طريقك فين", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/120.mp3"}, {"title": "محمد عبد الوهاب — خى خى حبيبى قاسى ليه", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/121.mp3"}, {"title": "محمد عبد الوهاب — إيه جرى يا قلبى إيه", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/123.mp3"}, {"title": "محمد عبد الوهاب — إسمح وقوللى يانور العين", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/124.mp3"}, {"title": "محمد عبد الوهاب — كان أجمل يوم", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/125.mp3"}, {"title": "محمد عبد الوهاب — حبيبى لعبته الهجر والجفا", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/126.mp3"}, {"title": "محمد عبد الوهاب — أنت وعزولى وزمانى", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/127.mp3"}, {"title": "محمد عبد الوهاب — مجنون ليلى", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/129.mp3"}, {"title": "محمد عبد الوهاب — أصبح عندى الآن بندقية", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/13.mp3"}, {"title": "محمد عبد الوهاب — على غصون البان", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/130.mp3"}, {"title": "محمد عبد الوهاب — أهون عليك", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/131.mp3"}, {"title": "محمد عبد الوهاب — حى على الفلاح", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/14.mp3"}, {"title": "محمد عبد الوهاب — الخطايا", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/141.mp3"}, {"title": "محمد عبد الوهاب — أنا أنطونيو", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/142.mp3"}, {"title": "محمد عبد الوهاب — أيها الراقدون", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/143.mp3"}, {"title": "محمد عبد الوهاب — بينى وبين القمر", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/144.mp3"}, {"title": "محمد عبد الوهاب — بالليل يا روحى", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/145.mp3"}, {"title": "محمد عبد الوهاب — بالله يا ليل", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/146.mp3"}, {"title": "محمد عبد الوهاب — دمشق", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/147.mp3"}, {"title": "محمد عبد الوهاب — الهوان وياك", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/148.mp3"}, {"title": "محمد عبد الوهاب — الليل طول عليا", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/149.mp3"}, {"title": "محمد عبد الوهاب — منك يا هاجر دائى", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/15.mp3"}, {"title": "محمد عبد الوهاب — إللى راح راح", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/151.mp3"}, {"title": "محمد عبد الوهاب — إللى يحب الجمال", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/152.mp3"}, {"title": "محمد عبد الوهاب — فى الجو غيم", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/153.mp3"}, {"title": "محمد عبد الوهاب — فى الليل لما خلى", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/154.mp3"}, {"title": "محمد عبد الوهاب — جبل التوباد", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/155.mp3"}, {"title": "محمد عبد الوهاب — انده على الأحرار", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/156.mp3"}, {"title": "محمد عبد الوهاب — جفنه علم الغزل", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/157.mp3"}, {"title": "محمد عبد الوهاب — كتير يا قلبى", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/158.mp3"}, {"title": "محمد عبد الوهاب — ليالى + موال + إجرى يا نيل", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/159.mp3"}, {"title": "محمد عبد الوهاب — الجيل السعيد", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/16.mp3"}, {"title": "محمد عبد الوهاب — اقولك إيه عن أحوالى", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/160.mp3"}, {"title": "محمد عبد الوهاب — لإن طال عمرى", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/162.mp3"}, {"title": "محمد عبد الوهاب — المية تروي العطشان", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/163.mp3"}, {"title": "محمد عبد الوهاب — آن الأوان", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/164.mp3"}, {"title": "محمد عبد الوهاب — كلنا نحب القمر", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/165.mp3"}, {"title": "محمد عبد الوهاب — صعبت عليك", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/166.mp3"}, {"title": "محمد عبد الوهاب — ماأحلى الحبيب", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/167.mp3"}, {"title": "محمد عبد الوهاب — ليلة الوداع", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/168.mp3"}, {"title": "محمد عبد الوهاب — مضناك", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/169.mp3"}, {"title": "محمد عبد الوهاب — نداني قلبي إليك", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/170.mp3"}, {"title": "محمد عبد الوهاب — أعجبت بي", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/171.mp3"}, {"title": "محمد عبد الوهاب — ردي عليا", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/172.mp3"}, {"title": "محمد عبد الوهاب — سجى الليل", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/173.mp3"}, {"title": "محمد عبد الوهاب — تلفتت ظبية الوادي", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/174.mp3"}, {"title": "محمد عبد الوهاب — يا ترى يا نسمة", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/176.mp3"}, {"title": "محمد عبد الوهاب — لوعتي", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/179.mp3"}, {"title": "محمد عبد الوهاب — الكويت", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/18.mp3"}, {"title": "محمد عبد الوهاب — يا جلاس", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/180.mp3"}, {"title": "محمد عبد الوهاب — أيظن", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/184.mp3"}, {"title": "محمد عبد الوهاب — آه منك يا جارحني", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/185.mp3"}, {"title": "محمد عبد الوهاب — الصبا والجمال", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/186.mp3"}, {"title": "محمد عبد الوهاب — الوطن الاكبر", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/187.mp3"}, {"title": "محمد عبد الوهاب — بالك مع مين", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/188.mp3"}, {"title": "محمد عبد الوهاب — ضحيت غرامي", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/189.mp3"}, {"title": "محمد عبد الوهاب — نشيد الجهاد", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/19.mp3"}, {"title": "محمد عبد الوهاب — ساعة ما بشوفك جنبى", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/190.mp3"}, {"title": "محمد عبد الوهاب — أنزلت آية الهدى", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/192.mp3"}, {"title": "محمد عبد الوهاب — أغداً ألقاك", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/193.mp3"}, {"title": "محمد عبد الوهاب — اجرى اجرى", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/194.mp3"}, {"title": "محمد عبد الوهاب — حنانك ليا يا ربي", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/195.mp3"}, {"title": "محمد عبد الوهاب — أقبل السعد", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/196.mp3"}, {"title": "محمد عبد الوهاب — دور القلب يا ما إنتظر", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/197.mp3"}, {"title": "محمد عبد الوهاب — الظلم ده كان ليه", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/198.mp3"}, {"title": "محمد عبد الوهاب — امت الزمان", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/199.mp3"}, {"title": "محمد عبد الوهاب — القمح", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/200.mp3"}, {"title": "محمد عبد الوهاب — موال كل الي حب اتنصف", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/201.mp3"}, {"title": "محمد عبد الوهاب — ما كانشي ع البال", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/202.mp3"}, {"title": "محمد عبد الوهاب — سكت ليه يا لساني", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/203.mp3"}, {"title": "محمد عبد الوهاب — تحية العلم", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/204.mp3"}, {"title": "محمد عبد الوهاب — طول عمري عايش لوحدي", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/205.mp3"}, {"title": "محمد عبد الوهاب — شبكوني", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/207.mp3"}, {"title": "محمد عبد الوهاب — من غير ليه", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/208.mp3"}, {"title": "محمد عبد الوهاب — موال فى البحر لم فتتكم", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/209.mp3"}, {"title": "محمد عبد الوهاب — أغار من قلبي", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/21.mp3"}, {"title": "محمد عبد الوهاب — ح تفوتني لمين", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/210.mp3"}, {"title": "محمد عبد الوهاب — إنت إنت", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/211.mp3"}, {"title": "محمد عبد الوهاب — انت عمري (تسجيل نادر)", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/212.mp3"}, {"title": "محمد عبد الوهاب — هذه ليلتي أ", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/213.mp3"}, {"title": "محمد عبد الوهاب — هذه ليلتي ب", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/214.mp3"}, {"title": "محمد عبد الوهاب — متى ستعرف", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/215.mp3"}, {"title": "محمد عبد الوهاب — يا بلادي", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/216.mp3"}, {"title": "محمد عبد الوهاب — نشيد القسم", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/217.mp3"}, {"title": "محمد عبد الوهاب — لا تكذبى", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/218.mp3"}, {"title": "محمد عبد الوهاب — همسة حائرة", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/219.mp3"}, {"title": "محمد عبد الوهاب — بفكر في اللي ناسيني", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/22.mp3"}, {"title": "محمد عبد الوهاب — حياتي إنت", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/220.mp3"}, {"title": "محمد عبد الوهاب — مين زيك عندى يا خضرة", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/221.mp3"}, {"title": "محمد عبد الوهاب — عهد اليسر", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/222.mp3"}, {"title": "محمد عبد الوهاب — بروفه فاتت جنبنا", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/23.mp3"}, {"title": "محمد عبد الوهاب — أتيت فألفيتها ساهره", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/25.mp3"}, {"title": "محمد عبد الوهاب — غاير من اللي", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/26.mp3"}, {"title": "محمد عبد الوهاب — ويلاه ما حيلتي", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/27.mp3"}, {"title": "محمد عبد الوهاب — مضناك جفاه مرقده", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/28.mp3"}, {"title": "محمد عبد الوهاب — البرتقال", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/29.mp3"}, {"title": "محمد عبد الوهاب — إن كنت تفتكري ولا تنسي", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/31.mp3"}, {"title": "محمد عبد الوهاب — على كوبري قصر النيل", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/32.mp3"}, {"title": "محمد عبد الوهاب — اجرى يا نيل", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/33.mp3"}, {"title": "محمد عبد الوهاب — الله يجازيك يا وذنيه", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/34.mp3"}, {"title": "محمد عبد الوهاب — النهر الخالد", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/35.mp3"}, {"title": "محمد عبد الوهاب — نجوى قصيدة", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/36.mp3"}, {"title": "محمد عبد الوهاب — أغنية عربية", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/37.mp3"}, {"title": "محمد عبد الوهاب — يا حبايب بالسلامة", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/39.mp3"}, {"title": "محمد عبد الوهاب — ست الحبايب", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/40.mp3"}, {"title": "محمد عبد الوهاب — صوت الجماهير", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/41.mp3"}, {"title": "محمد عبد الوهاب — طول ماسلاحنا في ايدينا", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/42.mp3"}, {"title": "محمد عبد الوهاب — لولا الملامه", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/43.mp3"}, {"title": "محمد عبد الوهاب — لك يا زمان العجب", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/44.mp3"}, {"title": "محمد عبد الوهاب — الشهيد", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/47.mp3"}, {"title": "محمد عبد الوهاب — تسلم ياغالى", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/48.mp3"}, {"title": "محمد عبد الوهاب — شبكتى قلبى", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/50.mp3"}, {"title": "محمد عبد الوهاب — النبى حبيبك", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/51.mp3"}, {"title": "محمد عبد الوهاب — خدعوها بقولهم حسناء", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/52.mp3"}, {"title": "محمد عبد الوهاب — حبيب القلب", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/53.mp3"}, {"title": "محمد عبد الوهاب — تحت القنابل", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/54.mp3"}, {"title": "محمد عبد الوهاب — أكبر حب", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/55.mp3"}, {"title": "محمد عبد الوهاب — السعد جالك", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/56.mp3"}, {"title": "محمد عبد الوهاب — اليوم فتحت عنيا", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/57.mp3"}, {"title": "محمد عبد الوهاب — هان الود عليه", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/58.mp3"}, {"title": "محمد عبد الوهاب — بنت البلد", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/59.mp3"}, {"title": "محمد عبد الوهاب — موكب النور", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/60.mp3"}, {"title": "محمد عبد الوهاب — مانيش بحبك", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/61.mp3"}, {"title": "محمد عبد الوهاب — نور جمال النبى", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/62.mp3"}, {"title": "محمد عبد الوهاب — أخي جاوز الظالمون المدى", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/63.mp3"}, {"title": "محمد عبد الوهاب — نشيد الحرية", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/65.mp3"}, {"title": "محمد عبد الوهاب — على إيه بتلومني", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/68.mp3"}, {"title": "محمد عبد الوهاب — ناصر", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/69.mp3"}, {"title": "محمد عبد الوهاب — اشكى لمين الهوى", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/70.mp3"}, {"title": "محمد عبد الوهاب — الدعاء الأخير", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/71.mp3"}, {"title": "محمد عبد الوهاب — عاشق الروح على العود", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/72.mp3"}, {"title": "محمد عبد الوهاب — ياليل صمتك راحة", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/73.mp3"}, {"title": "محمد عبد الوهاب — من قد إيه كنا هنا", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/74.mp3"}, {"title": "محمد عبد الوهاب — الكرنك", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/75.mp3"}, {"title": "محمد عبد الوهاب — دعاء الشرق", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/76.mp3"}, {"title": "محمد عبد الوهاب — باتت تناجيني عيونه", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/77.mp3"}, {"title": "محمد عبد الوهاب — عندما يأتي المساء", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/78.mp3"}, {"title": "محمد عبد الوهاب — الصبا والجمال ملك يديك", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/79.mp3"}, {"title": "محمد عبد الوهاب — بلاش تبوسني فى عينيا", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/80.mp3"}, {"title": "محمد عبد الوهاب — بلبل حيران", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/81.mp3"}, {"title": "محمد عبد الوهاب — شجاني نوحك يا بلبل", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/82.mp3"}, {"title": "محمد عبد الوهاب — هليت يا ربيع", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/83.mp3"}, {"title": "محمد عبد الوهاب — أحبو مهما أشوف منو", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/84.mp3"}, {"title": "محمد عبد الوهاب — الجندول", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/85.mp3"}, {"title": "محمد عبد الوهاب — أنا والعذاب وهواك", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/86.mp3"}, {"title": "محمد عبد الوهاب — همسه حائره", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/87.mp3"}, {"title": "محمد عبد الوهاب — إنسى الدنيا", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/88.mp3"}, {"title": "محمد عبد الوهاب — إنت إنت ولانتش داري", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/89.mp3"}, {"title": "محمد عبد الوهاب — مشغول بغيري", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/90.mp3"}, {"title": "محمد عبد الوهاب — ردت الروح", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/92.mp3"}, {"title": "محمد عبد الوهاب — قابلته ويارتني ما قابلته", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/95.mp3"}, {"title": "محمد عبد الوهاب — احب عيشه الحريه", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/96.mp3"}, {"title": "محمد عبد الوهاب — على بالي يا ناسيني", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/97.mp3"}, {"title": "محمد عبد الوهاب — قلبي بيقلي كلام", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/98.mp3"}, {"title": "محمد عبد الوهاب — افتكرنى", "url": "https://archive.org/download/3abdeloihheb-tessgilette-zemene/99.mp3"}, {"title": "أسمهان — امتى حتعرف", "url": "https://archive.org/download/ismahann-tessgilette-zemene/%D8%A7%D9%85%D8%AA%D9%89%20%D8%AD%D8%AA%D8%B9%D8%B1%D9%81.mp3"}, {"title": "أسمهان — أنا اللي استاهل", "url": "https://archive.org/download/ismahann-tessgilette-zemene/%D8%A3%D9%86%D8%A7%20%D8%A7%D9%84%D9%84%D9%8A%20%D8%A7%D8%B3%D8%AA%D8%A7%D9%87%D9%84.mp3"}, {"title": "أسمهان — الورد", "url": "https://archive.org/download/ismahann-tessgilette-zemene/%D8%A7%D9%84%D9%88%D8%B1%D8%AF.mp3"}, {"title": "أسمهان — كان لي أمل", "url": "https://archive.org/download/ismahann-tessgilette-zemene/%D9%83%D8%A7%D9%86%20%D9%84%D9%8A%20%D8%A3%D9%85%D9%84.mp3"}, {"title": "أسمهان — إزاي فؤادي يسلاك", "url": "https://archive.org/download/ismahann-tessgilette-zemene/ezay%20fouadi%20yeslaki%20ASMAHANE.mp3"}, {"title": "أسمهان — اسقنيها", "url": "https://archive.org/download/ismahann-tessgilette-zemene/%D8%A7%D8%B3%D9%82%D9%86%D9%8A%D9%87%D8%A7.mp3"}, {"title": "أسمهان — فرق ما بينا ليه الزمان", "url": "https://archive.org/download/ismahann-tessgilette-zemene/%D9%81%D8%B1%D9%82%20%D9%85%D8%A7%20%D8%A8%D9%8A%D9%86%D8%A7%20%D9%84%D9%8A%D9%87%20%D8%A7%D9%84%D8%B2%D9%85%D8%A7%D9%86.mp3"}, {"title": "أسمهان — يا طيور", "url": "https://archive.org/download/ismahann-tessgilette-zemene/%D9%8A%D8%A7%20%D8%B7%D9%8A%D9%88%D8%B1.mp3"}, {"title": "أسمهان — أنا اللي أستاهل (تسجيل ٢)", "url": "https://archive.org/download/ismahann-tessgilette-zemene/%D8%A3%D9%86%D8%A7%20%D8%A7%D9%84%D9%84%D9%8A%20%D8%A3%D8%B3%D8%AA%D8%A7%D9%87%D9%84.mp3"}, {"title": "أسمهان — أوبريت انتصار الشباب", "url": "https://archive.org/download/ismahann-tessgilette-zemene/%D8%A3%D9%88%D8%A8%D8%B1%D9%8A%D8%AA%20%D8%A7%D9%86%D8%AA%D8%B5%D8%A7%D8%B1%20%D8%A7%D9%84%D8%B4%D8%A8%D8%A7%D8%A8.mp3"}, {"title": "أسمهان — أين الليالي التي سببت سقمي", "url": "https://archive.org/download/ismahann-tessgilette-zemene/%D8%A3%D9%8A%D9%86%20%D8%A7%D9%84%D9%84%D9%8A%D8%A7%D9%84%D9%89%20%D8%A7%D9%84%D8%AA%D9%89%20%D8%B3%D8%A8%D8%A8%D8%AA%20%D8%B3%D9%82%D9%85%D9%89.mp3"}, {"title": "أسمهان — اسمع البلبل يغني", "url": "https://archive.org/download/ismahann-tessgilette-zemene/%D8%A7%D8%B3%D9%85%D8%B9%20%D8%A7%D9%84%D8%A8%D9%84%D8%A8%D9%84%20%D9%8A%D8%BA%D9%86%D9%8A.mp3"}, {"title": "أسمهان — الليل", "url": "https://archive.org/download/ismahann-tessgilette-zemene/Ellil.mp3"}, {"title": "أسمهان — انتصار الشباب مع فريد", "url": "https://archive.org/download/ismahann-tessgilette-zemene/%D8%A7%D9%86%D8%AA%D8%B5%D8%A7%D8%B1%20%D8%A7%D9%84%D8%B4%D8%A8%D8%A7%D8%A8%20%D9%85%D8%B9%20%D9%81%D8%B1%D9%8A%D8%AF.mp3"}, {"title": "أسمهان — أهلاً بنور العين مع فريد", "url": "https://archive.org/download/ismahann-tessgilette-zemene/%D8%A7%D9%87%D9%84%D8%A7%20%D8%A8%D9%86%D9%88%D8%B1%20%D8%A7%D9%84%D8%B9%D9%8A%D9%86%20%D9%85%D8%B9%20%D9%81%D8%B1%D9%8A%D8%AF.mp3"}, {"title": "برنامج إذاعي أسمهان", "url": "https://archive.org/download/ismahann-tessgilette-zemene/%D8%A8%D8%B1%D9%86%D8%A7%D9%85%D8%AC%20%D8%A7%D8%B0%D8%A7%D8%B9%D9%8A%20%D8%A7%D8%B3%D9%85%D9%87%D8%A7%D8%AA.mp3"}, {"title": "أسمهان — دويتو أيدي في أيدك تسير (مع فريد)", "url": "https://archive.org/download/ismahann-tessgilette-zemene/%D8%AF%D9%88%D9%8A%D8%AA%D9%88%20%D8%A3%D9%8A%D8%AF%D9%89%20%D9%81%D9%89%20%D8%A3%D9%8A%D8%AF%D9%83%20%D8%AA%D8%B3%D9%8A%D8%B1-%D8%A3%D8%B3%D9%85%D9%87%D8%A7%D9%86%20%D9%88%20%D9%81%D8%B1%D9%8A%D8%AF.mp3"}, {"title": "أسمهان — دويتو الشمس غابت (مع فريد)", "url": "https://archive.org/download/ismahann-tessgilette-zemene/%D8%AF%D9%88%D9%8A%D8%AA%D9%88%20%D8%A7%D9%84%D8%B4%D9%85%D8%B3%20%D8%BA%D8%A7%D8%A8%D8%AA-%D8%A3%D8%B3%D9%85%D9%87%D8%A7%D9%86%20%D9%88%D9%81%D8%B1%D9%8A%D8%AF.mp3"}, {"title": "أسمهان — رجعتلك بعد الغياب", "url": "https://archive.org/download/ismahann-tessgilette-zemene/%D8%B1%D8%AC%D8%B9%D8%AA%D9%84%D9%83%20%D8%A8%D8%B9%D8%AF%20%D8%A7%D9%84%D8%BA%D9%8A%D8%A7%D8%A8.mp3"}, {"title": "أسمهان — عاهدني يا قلبي", "url": "https://archive.org/download/ismahann-tessgilette-zemene/%D8%B9%D8%A7%D9%87%D8%AF%D9%86%D9%8A%20%D9%8A%D8%A7%20%D9%82%D9%84%D8%A8%D9%89.mp3"}, {"title": "أسمهان — عليك صلاة الله وسلامه", "url": "https://archive.org/download/ismahann-tessgilette-zemene/%D8%B9%D9%84%D9%8A%D9%83%20%D8%B5%D9%84%D8%A7%D8%A9%20%D8%A2%D9%84%D9%84%D9%87%20%D9%88%D8%B3%D9%84%D8%A7%D9%85%D9%87.mp3"}, {"title": "أسمهان — فرق ما بيننا", "url": "https://archive.org/download/ismahann-tessgilette-zemene/%D9%81%D8%B1%D9%82%20%D9%85%D8%A7%20%D8%A8%D9%8A%D9%86%D9%86%D8%A7.mp3"}, {"title": "أسمهان — في يوم ما أشوفك راضية عني", "url": "https://archive.org/download/ismahann-tessgilette-zemene/%D9%81%D9%89%20%D9%8A%D9%88%D9%85%20%D9%85%D8%A7%20%D8%A3%D8%B4%D9%88%D9%81%D9%83%20%D8%B1%D8%A7%D8%B6%D9%8A%D9%87%20%D8%B9%D9%86%D9%89.mp3"}, {"title": "أسمهان — كلمة يا نور العيون", "url": "https://archive.org/download/ismahann-tessgilette-zemene/%D9%83%D9%84%D9%85%D9%87%20%D9%8A%D8%A7%D9%86%D9%88%D8%B1%20%D8%A7%D9%84%D8%B9%D9%8A%D9%88%D9%86.mp3"}, {"title": "أسمهان — كنت الأماني من زمان", "url": "https://archive.org/download/ismahann-tessgilette-zemene/%D9%83%D9%86%D8%AA%20%D8%A7%D9%84%D8%A3%D9%85%D8%A7%D9%86%D9%89%20%D9%85%D9%86%20%D8%B2%D9%85%D8%A7%D9%86.mp3"}, {"title": "أسمهان — ليالي الأنس في فيينا", "url": "https://archive.org/download/ismahann-tessgilette-zemene/%D9%84%D9%8A%D8%A7%D9%84%D9%8A%20%D8%A7%D9%84%D8%A3%D9%86%D8%B3.mp3"}, {"title": "أسمهان — ليت للبراق عينا", "url": "https://archive.org/download/ismahann-tessgilette-zemene/%D9%84%D9%8A%D8%AA%20%D9%84%D9%84%D8%A8%D8%B1%D8%A7%D9%82%20%D8%B9%D9%8A%D9%86%D8%A7.mp3"}, {"title": "أسمهان — مجنون ليلى (أوبريت)", "url": "https://archive.org/download/ismahann-tessgilette-zemene/%D9%85%D8%AC%D9%86%D9%88%D9%86%20%D9%84%D9%8A%D9%84%D9%89%20%28%D8%A3%D9%88%D8%A8%D8%B1%D9%8A%D8%AA%29.mp3"}, {"title": "أسمهان — محلاها عيشة الفلاح", "url": "https://archive.org/download/ismahann-tessgilette-zemene/%D9%85%D8%AD%D9%84%D8%A7%D9%87%D8%A7%20%D8%B9%D9%8A%D8%B4%D8%A9%20%D8%A7%D9%84%D9%81%D9%84%D8%A7%D8%AD%20-%20%D8%AA%D9%86%D9%82%D9%8A%D8%A9.mp3"}, {"title": "أسمهان — موال جمال محمله", "url": "https://archive.org/download/ismahann-tessgilette-zemene/%D9%85%D9%88%D8%A7%D9%84%20%D8%AC%D9%85%D8%A7%D9%84%20%D9%85%D8%AD%D9%85%D9%84%D9%87.mp3"}, {"title": "أسمهان — موال يا جيرتي ما لكي علي لوم", "url": "https://archive.org/download/ismahann-tessgilette-zemene/%D9%85%D9%88%D8%A7%D9%84%20%D9%8A%D8%A7%20%D8%AC%D9%8A%D8%B1%D8%AA%D9%89%20%D9%85%D8%A7%D9%84%D9%83%D9%89%20%D8%B9%D9%84%D9%89%20%D9%84%D9%88%D9%85-%D8%A3%D8%B3%D9%85%D9%87%D8%A7%D9%86.mp3"}, {"title": "أسمهان — نشيد الأسرة العلوية", "url": "https://archive.org/download/ismahann-tessgilette-zemene/%D9%86%D8%B4%D9%8A%D8%AF%20%D8%A7%D9%84%D8%A3%D8%B3%D8%B1%D8%A9%20%D8%A7%D9%84%D8%B9%D9%84%D9%88%D9%8A%D8%A9.mp3"}, {"title": "أسمهان — نويت أداري آلامي (مع فريد)", "url": "https://archive.org/download/ismahann-tessgilette-zemene/%D9%86%D9%88%D9%8A%D8%AA%20%D8%A7%D8%AF%D8%A7%D8%B1%D9%89%20%D8%A7%D9%84%D8%A7%D9%85%D9%8A%20%D9%85%D8%B9%20%D9%81%D8%B1%D9%8A%D8%AF.mp3"}, {"title": "أسمهان — هل تيم البان", "url": "https://archive.org/download/ismahann-tessgilette-zemene/Hal%20Tayyama%20Al%20Banu.mp3"}, {"title": "أسمهان — يا حبيبي تعالى", "url": "https://archive.org/download/ismahann-tessgilette-zemene/%D9%8A%D8%A7%20%D8%AD%D8%A8%D9%8A%D8%A8%D9%8A%20%D8%AA%D8%B9%D8%A7%D9%84%D9%89.mp3"}, {"title": "أسمهان — يا لعينيكي ويا لي", "url": "https://archive.org/download/ismahann-tessgilette-zemene/%D9%8A%D8%A7%20%D9%84%D8%B9%D9%8A%D9%86%D9%8A%D9%83%D9%89%20%D9%88%D9%8A%D8%A7%D9%84%D9%89.mp3"}, {"title": "أسمهان — يا نار فؤادي", "url": "https://archive.org/download/ismahann-tessgilette-zemene/%D9%8A%D8%A7%20%D9%86%D8%A7%D8%B1%20%D9%81%D8%A4%D8%A7%D8%AF%D9%8A%20-%20%D8%A7%D8%B3%D9%85%D9%87%D8%A7%D9%86.mp3"}, {"title": "أسمهان — يا بدع الورد", "url": "https://archive.org/download/ismahann-tessgilette-zemene/%D9%8A%D8%A7%D8%A8%D8%AF%D8%B9%20%D8%A7%D9%84%D9%88%D8%B1%D8%AF-%D8%A3%D8%B3%D9%85%D9%87%D8%A7%D9%86.mp3"}, {"title": "أسمهان — ياللي هواك شاغل بالي", "url": "https://archive.org/download/ismahann-tessgilette-zemene/%D9%8A%D8%A7%D9%84%D9%84%D9%8A%20%D9%87%D9%88%D8%A7%D9%83%20%D8%B4%D8%A7%D8%BA%D9%84%20%D8%A8%D8%A7%D9%84%D9%8A.MP3"}, {"title": "أسمهان — يللي في حبك بنيت الأماني", "url": "https://archive.org/download/ismahann-tessgilette-zemene/%D9%8A%D9%84%D9%84%D9%8A%20%D9%81%D9%8A%20%D8%AD%D8%A8%D9%83%20%D8%A8%D9%86%D9%8A%D8%AA%20%D8%A7%D9%84%D8%A7%D9%85%D8%A7%D9%86%D9%8A.MP3"}, {"title": "عبد الحليم حافظ — سواح — تسجيل أول (Sawah)", "url": "https://archive.org/download/b-sawah/A%20-%20%D8%B3%D9%88%D8%A7%D8%AD%20-%20%D8%A5%D9%86%20%D9%84%D8%A7%D9%82%D8%A7%D9%83%D9%85%20%D8%AD%D8%A8%D9%8A%D8%A8%D9%8A.mp3"}, {"title": "عبد الحليم حافظ — روائع العندليب (Masterpieces of Abdel Halim)", "url": "https://archive.org/download/UmmKulthum_201712/%D8%B1%D9%88%D8%A7%D8%A6%D8%B9%20%D8%A7%D9%84%D8%B9%D9%86%D8%AF%D9%84%D9%8A%D8%A8.mp3"}, {"title": "عبد الحليم حافظ — سواح — تسجيل ثاني (Sawah B-Side)", "url": "https://archive.org/download/b-sawah/B%20-%20%D8%B3%D9%88%D8%A7%D8%AD%20-%20%D8%A5%D9%86%20%D9%84%D8%A7%D9%82%D8%A7%D9%83%D9%85%20%D8%AD%D8%A8%D9%8A%D8%A8%D9%8A%20%3D%20Sawah.mp3"}, {"title": "مختارات أغاني الحب — فريد الأطرش (66 min)", "url": "https://archive.org/download/ChansonsDeFaridAlAtrash/%D8%A7%D8%BA%D8%A7%D9%86%D9%8A%20%D8%AD%D8%A8%20%D8%B1%D8%A7%D8%A6%D8%B9%20%D9%84%D9%81%D8%B1%D9%8A%D8%AF%20%D8%A7%D9%84%D8%A7%D8%B7%D8%B1%D8%B4%20%E2%9D%A4%20%D9%81%D8%B1%D9%8A%D8%AF%20%D8%A7%D9%84%D8%A3%D8%B7%D8%B1%D8%B4%20%D9%8A%D8%B9%D9%8A%D8%B4%20%D9%81%D9%8A%20%D9%82%D9%84%D9%88%D8%A8%D9%86%D8%A7%20%D8%A5%D9%84%D9%89%20%D8%A7%D9%84%D8%A3%D8%A8%D8%AF%20%E2%9D%A4%20chansons%20de%20Farid%20Al%20Atrash.mp3"}, {"title": "انتصار الشباب — فريد الأطرش وأسمهان", "url": "https://archive.org/download/ismahann-tessgilette-zemene/%D8%A7%D9%86%D8%AA%D8%B5%D8%A7%D8%B1%20%D8%A7%D9%84%D8%B4%D8%A8%D8%A7%D8%A8%20%D9%85%D8%B9%20%D9%81%D8%B1%D9%8A%D8%AF.mp3"}, {"title": "أهلاً بنور العين — فريد الأطرش وأسمهان", "url": "https://archive.org/download/ismahann-tessgilette-zemene/%D8%A7%D9%87%D9%84%D8%A7%20%D8%A8%D9%86%D9%88%D8%B1%20%D8%A7%D9%84%D8%B9%D9%8A%D9%86%20%D9%85%D8%B9%20%D9%81%D8%B1%D9%8A%D8%AF.mp3"}, {"title": "الشمس غابت أنوارها — فريد الأطرش وأسمهان", "url": "https://archive.org/download/ismahann-tessgilette-zemene/%D8%AF%D9%88%D9%8A%D8%AA%D9%88%20%D8%A7%D9%84%D8%B4%D9%85%D8%B3%20%D8%BA%D8%A7%D8%A8%D8%AA-%D8%A3%D8%B3%D9%85%D9%87%D8%A7%D9%86%20%D9%88%D9%81%D8%B1%D9%8A%D8%AF.mp3"}, {"title": "اشتقتلك — فريد الأطرش", "url": "https://archive.org/download/282016_20171206/%D8%A7%D8%B4%D8%AA%D9%82%D8%AA%D9%84%D9%84%D9%83%20%D9%80%20%D9%81%D8%B1%D9%8A%D8%AF%20%D8%A7%D9%84%D8%A3%D8%B7%D8%B1%D8%B4.mp3"}, {"title": "فايزة أحمد — أنا قلبي إليك ميال", "url": "https://archive.org/download/UmmKulthum_201712/%D8%A3%D9%86%D8%A7%20%D9%82%D9%84%D8%A8%D9%8A%20%D8%A5%D9%84%D9%8A%D9%83%20%D9%85%D9%8A%D8%A7%D9%84%20-%20%D9%81%D8%A7%D9%8A%D8%B2%D8%A9%20%D8%A3%D8%AD%D9%85%D8%AF%20-%20%D9%86%D9%88%D8%B9%D9%8A%D8%A9%20%D8%B5%D9%88%D8%AA%20%D8%B9%D8%A7%D9%84%D9%8A%D8%A9.mp3"}, {"title": "أم كلثوم — هجرتك (Hajartak)", "url": "https://archive.org/download/lp_oum-kalthoum-oum-kalthoum_0/lp_oum-kalthoum-oum-kalthoum_0_disc1side1.mp3"}, {"title": "أم كلثوم — هجرتك (Hajartak Suite)", "url": "https://archive.org/download/lp_oum-kalthoum-oum-kalthoum_0/lp_oum-kalthoum-oum-kalthoum_0_disc1side2.mp3"}]
+        },
+        {
+          id: 'fip-pop',
+          preset: 22,
+          freq: '94.5',
+          name: 'FIP Pop (Radio France)',
+          genre: 'French',
+          subgenre: 'Pop & Chanson',
+          region: 'Paris, France',
+          bitrate: '128 kbps MP3',
+          desc: 'Ad-free French & international pop songs, zero news',
+          url: 'https://icecast.radiofrance.fr/fippop-midfi.mp3?id=radiofrance'
+        },
+        {
+          id: 'fip-world',
+          preset: 23,
+          freq: '93.5',
+          name: 'FIP World (Radio France)',
+          genre: 'French',
+          subgenre: 'World & Eclectic',
+          region: 'Paris, France',
+          bitrate: '128 kbps MP3',
+          desc: 'Ad-free French, Mediterranean & global music grooves',
+          url: 'https://icecast.radiofrance.fr/fipworld-midfi.mp3?id=radiofrance'
+        },
+        {
+          id: 'fip-radio',
+          preset: 24,
+          freq: '105.1',
+          name: 'FIP (Radio France)',
+          genre: 'French',
+          subgenre: 'Pop & Chanson',
+          region: 'Paris, France',
+          bitrate: '128 kbps MP3',
+          desc: 'Curated chanson, jazz, world, groove & ad-free music',
+          url: 'https://icecast.radiofrance.fr/fip-midfi.mp3'
+        },
+        {
+          id: 'france-musique',
+          preset: 25,
+          freq: '91.7',
+          name: 'France Musique',
+          genre: 'French',
+          subgenre: 'Jazz & Concerts',
+          region: 'Paris, France',
+          bitrate: '128 kbps MP3',
+          desc: 'Classical, jazz & live concert broadcasts from Paris',
+          url: 'https://icecast.radiofrance.fr/francemusique-midfi.mp3'
+        },
+        {
+          id: 'fip-jazz',
+          preset: 26,
+          freq: '105.5',
+          name: 'FIP Jazz (Radio France)',
+          genre: 'French',
+          subgenre: 'Jazz & Concerts',
+          region: 'Paris, France',
+          bitrate: '128 kbps MP3',
+          desc: 'Smooth French & international jazz, 100% ad-free music',
+          url: 'https://icecast.radiofrance.fr/fipjazz-midfi.mp3?id=radiofrance'
+        },
+        {
+          id: 'radio-paradise',
+          preset: 27,
+          freq: '95.3',
+          name: 'Radio Paradise (Main Mix)',
+          genre: 'English',
+          subgenre: 'Eclectic & Rock',
+          region: 'California, USA',
+          bitrate: '320 kbps MP3',
+          desc: 'Commercial-free English rock, indie, folk & pop songs',
+          url: 'https://stream.radioparadise.com/mp3-320'
+        }
+      ];
+
+      function loadFavorites() {
+        try {
+          const raw = localStorage.getItem('atelier_fm_favs');
+          return raw ? JSON.parse(raw) : [];
+        } catch (e) {
+          return [];
+        }
+      }
+
+      function saveFavorites(favs) {
+        try {
+          localStorage.setItem('atelier_fm_favs', JSON.stringify(favs));
+        } catch (e) {}
+      }
+
+      const state = {
+        powerOn: true,
+        topCat: 'Arabic',
+        currentId: STATIONS[0].id,
+        isPlaying: false,
+        isBuffering: false,
+        hasError: false,
+        synthMode: false,
+        viewLevel: 'genres',
+        filter: 'all',
+        subfilter: 'all',
+        searchQuery: '',
+        volume: 0.8,
+        muted: false,
+        favorites: loadFavorites(),
+        sleepMinutes: 0,
+        sleepRemainingSec: 0
+      };
+
+      const audio = document.getElementById('radioAudio');
+      const genreHubView = document.getElementById('genreHubView');
+      const channelListView = document.getElementById('channelListView');
+      const backToGenresBtn = document.getElementById('backToGenresBtn');
+      const activeGenreHeading = document.getElementById('activeGenreHeading');
+      const subgenrePills = document.getElementById('subgenrePills');
+      const channelSearchInput = document.getElementById('channelSearchInput');
+      const channelGrid = document.getElementById('channelGrid');
+      const playBtn = document.getElementById('playBtn');
+      const playIcon = document.getElementById('playIcon');
+      const pauseIcon = document.getElementById('pauseIcon');
+      const playLabel = document.getElementById('playLabel');
+      const prevBtn = document.getElementById('prevBtn');
+      const nextBtn = document.getElementById('nextBtn');
+      const muteBtn = document.getElementById('muteBtn');
+      const volIcon = document.getElementById('volIcon');
+      const muteIcon = document.getElementById('muteIcon');
+      const volumeSlider = document.getElementById('volumeSlider');
+      const dialFreq = document.getElementById('dialFreq');
+      const stationName = document.getElementById('stationName');
+      const stationMeta = document.getElementById('stationMeta');
+      const genreBadge = document.getElementById('genreBadge');
+      const bitrateBadge = document.getElementById('bitrateBadge');
+      const statusLed = document.getElementById('statusLed');
+      const statusText = document.getElementById('statusText');
+      const dialNeedle = document.getElementById('dialNeedle');
+      const favCount = document.getElementById('favCount');
+      const synthModeBtn = document.getElementById('synthModeBtn');
+      const synthDot = document.getElementById('synthDot');
+      const synthLabel = document.getElementById('synthLabel');
+      const sleepSelect = document.getElementById('sleepSelect');
+      const sleepCountdown = document.getElementById('sleepCountdown');
+      const stageLed = document.getElementById('stageLed');
+      const stageCanvas = document.getElementById('stageCanvas');
+      const stageCtx = stageCanvas.getContext('2d');
+
+      let audioCtx = null;
+      let analyser = null;
+      let freqData = null;
+      let synthTimer = null;
+      let synthGain = null;
+
+      function ensureAudioCtx() {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) {
+            audioCtx = new Ctx();
+            analyser = audioCtx.createAnalyser();
+            analyser.fftSize = 64;
+            analyser.smoothingTimeConstant = 0.78;
+            freqData = new Uint8Array(analyser.frequencyBinCount);
+            analyser.connect(audioCtx.destination);
+          }
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(function () {});
+        }
+        return audioCtx;
+      }
+
+      function playPowerSwitchSound(turningOn) {
+        const ac = ensureAudioCtx();
+        if (!ac || state.muted) return;
+        try {
+          if (ac.state === 'suspended') ac.resume();
+          const now = ac.currentTime;
+
+          // Pure dry mechanical "Click-Clack" transients (no tonal oscillator beep)
+          function dryClick(offset, duration, freqHz, qVal, level) {
+            const len = Math.max(1, Math.floor(ac.sampleRate * duration));
+            const buf = ac.createBuffer(1, len, ac.sampleRate);
+            const data = buf.getChannelData(0);
+            for (let i = 0; i < len; i++) {
+              const t = i / len;
+              const env = Math.exp(-t * 9.5);
+              data[i] = (Math.random() * 2 - 1) * env;
+            }
+            const src = ac.createBufferSource();
+            src.buffer = buf;
+
+            const bp = ac.createBiquadFilter();
+            bp.type = 'bandpass';
+            bp.frequency.setValueAtTime(freqHz, now + offset);
+            bp.Q.setValueAtTime(qVal, now + offset);
+
+            const hp = ac.createBiquadFilter();
+            hp.type = 'highpass';
+            hp.frequency.setValueAtTime(650, now + offset);
+
+            const g = ac.createGain();
+            g.gain.setValueAtTime(level, now + offset);
+
+            src.connect(bp);
+            bp.connect(hp);
+            hp.connect(g);
+            g.connect(ac.destination);
+            src.start(now + offset);
+          }
+
+          if (turningOn) {
+            // Press-in "Click" then latch-seat "Clack"
+            dryClick(0.000, 0.012, 2700, 1.8, 0.85);
+            dryClick(0.030, 0.014, 1950, 1.5, 0.95);
+          } else {
+            // Unlatch "Click" then spring-return "Clack"
+            dryClick(0.000, 0.012, 2200, 1.8, 0.80);
+            dryClick(0.028, 0.015, 1380, 1.4, 0.90);
+          }
+        } catch (e) {}
+      }
+
+      function playClickSound() {
+        const ac = ensureAudioCtx();
+        if (!ac || state.muted) return;
+        try {
+          const osc = ac.createOscillator();
+          const gain = ac.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(190, ac.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(65, ac.currentTime + 0.045);
+          gain.gain.setValueAtTime(0.12 * state.volume, ac.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + 0.05);
+          osc.connect(gain);
+          gain.connect(ac.destination);
+          osc.start();
+          osc.stop(ac.currentTime + 0.055);
+        } catch (e) {}
+      }
+
+      function stopSynth() {
+        if (synthTimer) {
+          clearInterval(synthTimer);
+          synthTimer = null;
+        }
+        if (synthGain && audioCtx) {
+          try {
+            synthGain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.08);
+          } catch (e) {}
+        }
+      }
+
+      function startSynthForStation(station) {
+        stopSynth();
+        const ac = ensureAudioCtx();
+        if (!ac) return;
+
+        synthGain = ac.createGain();
+        synthGain.gain.value = state.muted ? 0 : state.volume * 0.25;
+        synthGain.connect(analyser || ac.destination);
+
+        const jazzChords = [
+          [261.63, 329.63, 392.0, 493.88],
+          [293.66, 349.23, 440.0, 523.25],
+          [246.94, 293.66, 349.23, 440.0],
+          [220.0, 261.63, 329.63, 392.0]
+        ];
+        const classicalArps = [
+          [261.63, 329.63, 392.0, 523.25, 392.0, 329.63],
+          [220.0, 261.63, 329.63, 440.0, 329.63, 261.63],
+          [174.61, 220.0, 261.63, 349.23, 261.63, 220.0],
+          [196.0, 246.94, 293.66, 392.0, 293.66, 246.94]
+        ];
+
+        let step = 0;
+        function triggerNotes() {
+          if (!state.isPlaying || !state.synthMode || !audioCtx) return;
+          const now = audioCtx.currentTime;
+          if (station.genre === 'Jazz') {
+            const chord = jazzChords[step % jazzChords.length];
+            chord.forEach(function (freq, idx) {
+              const osc = audioCtx.createOscillator();
+              const g = audioCtx.createGain();
+              osc.type = 'sine';
+              osc.frequency.setValueAtTime(freq, now + idx * 0.04);
+              g.gain.setValueAtTime(0.001, now + idx * 0.04);
+              g.gain.linearRampToValueAtTime(0.22, now + idx * 0.04 + 0.07);
+              g.gain.exponentialRampToValueAtTime(0.001, now + 2.1);
+              osc.connect(g);
+              g.connect(synthGain);
+              osc.start(now + idx * 0.04);
+              osc.stop(now + 2.2);
+            });
+          } else {
+            const arp = classicalArps[Math.floor(step / 6) % classicalArps.length];
+            const freq = arp[step % arp.length];
+            const osc = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, now);
+            g.gain.setValueAtTime(0.001, now);
+            g.gain.linearRampToValueAtTime(0.24, now + 0.03);
+            g.gain.exponentialRampToValueAtTime(0.001, now + 0.85);
+            osc.connect(g);
+            g.connect(synthGain);
+            osc.start(now);
+            osc.stop(now + 0.9);
+          }
+          step++;
+        }
+
+        triggerNotes();
+        synthTimer = setInterval(triggerNotes, station.genre === 'Jazz' ? 2000 : 400);
+      }
+
+      function getCurrentStation() {
+        return STATIONS.find(function (s) { return s.id === state.currentId; }) || STATIONS[0];
+      }
+
+      function updateVolume() {
+        const effective = state.muted ? 0 : state.volume;
+        audio.volume = effective;
+        if (synthGain && audioCtx) {
+          try {
+            synthGain.gain.setTargetAtTime(effective * 0.25, audioCtx.currentTime, 0.04);
+          } catch (e) {}
+        }
+        volIcon.classList.toggle('hidden', state.muted || effective === 0);
+        muteIcon.classList.toggle('hidden', !(state.muted || effective === 0));
+      }
+
+      function pickRandomTrack(station) {
+        if (!station || !station.tracks || !station.tracks.length) return;
+        const pool = station.tracks.length > 1
+          ? station.tracks.filter(function (t) { return t.url !== station._lastTrackUrl; })
+          : station.tracks;
+        const chosen = pool[Math.floor(Math.random() * pool.length)];
+        station.url = chosen.url;
+        station._lastTrackUrl = chosen.url;
+        station._currentTrackTitle = chosen.title;
+      }
+
+      function tuneStation(stationId, autoPlay) {
+        const station = STATIONS.find(function (s) { return s.id === stationId; });
+        if (!station) return;
+
+        playClickSound();
+        state.currentId = station.id;
+        state.hasError = false;
+        if (station.tracks && station.tracks.length) {
+          pickRandomTrack(station);
+          state._seekRandomOnLoad = true;
+        } else {
+          state._seekRandomOnLoad = false;
+        }
+
+        if (autoPlay) {
+          startPlayback();
+        } else {
+          renderDial();
+          renderBrowser();
+        }
+      }
+
+      function startPlayback() {
+        state.powerOn = true;
+        const station = getCurrentStation();
+        state.isPlaying = true;
+        state.hasError = false;
+
+        if (state.synthMode) {
+          audio.pause();
+          audio.removeAttribute('src');
+          state.isBuffering = false;
+          startSynthForStation(station);
+        } else {
+          stopSynth();
+          state.isBuffering = true;
+          if (window._hlsInstance) {
+            try { window._hlsInstance.destroy(); } catch (e) {}
+            window._hlsInstance = null;
+          }
+          const isHls = station.url.indexOf('.m3u8') !== -1;
+          if (isHls && typeof Hls !== 'undefined' && Hls.isSupported()) {
+            const hls = new Hls({ enableWorker: true });
+            window._hlsInstance = hls;
+            hls.loadSource(station.url);
+            hls.attachMedia(audio);
+            hls.on(Hls.Events.MANIFEST_PARSED, function () {
+              updateVolume();
+              audio.play().catch(function () {
+                if (state.isPlaying && !state.synthMode) {
+                  state.isBuffering = false;
+                  state.hasError = true;
+                  renderDial();
+                }
+              });
+            });
+            hls.on(Hls.Events.ERROR, function (evt, data) {
+              if (data && data.fatal && state.isPlaying && !state.synthMode) {
+                state.isBuffering = false;
+                state.hasError = true;
+                renderDial();
+              }
+            });
+          } else {
+            audio.src = station.url;
+            audio.load();
+            updateVolume();
+            const playPromise = audio.play();
+            if (playPromise && typeof playPromise.catch === 'function') {
+              playPromise.catch(function () {
+                if (state.isPlaying && !state.synthMode) {
+                  state.isBuffering = false;
+                  state.hasError = true;
+                  renderDial();
+                }
+              });
+            }
+          }
+        }
+        renderDial();
+        renderBrowser();
+      }
+
+      function pausePlayback() {
+        state.isPlaying = false;
+        state.isBuffering = false;
+        audio.pause();
+        stopSynth();
+        renderDial();
+        renderBrowser();
+      }
+
+      function togglePlay() {
+        playClickSound();
+        if (state.isPlaying) {
+          pausePlayback();
+        } else {
+          startPlayback();
+        }
+      }
+
+      function stepStation(delta) {
+        const idx = STATIONS.findIndex(function (s) { return s.id === state.currentId; });
+        const nextIdx = (idx + delta + STATIONS.length) % STATIONS.length;
+        tuneStation(STATIONS[nextIdx].id, true);
+      }
+
+      function toggleFavorite(stationId, event) {
+        if (event) event.stopPropagation();
+        const exists = state.favorites.indexOf(stationId);
+        if (exists >= 0) {
+          state.favorites.splice(exists, 1);
+        } else {
+          state.favorites.push(stationId);
+        }
+        saveFavorites(state.favorites);
+        renderBrowser();
+      }
+
+      function openGenre(genreKey) {
+        playClickSound();
+        state.viewLevel = 'channels';
+        state.filter = genreKey;
+        state.subfilter = 'all';
+        state.searchQuery = '';
+        channelSearchInput.value = '';
+        renderBrowser();
+      }
+
+      function renderDial() {
+        const station = getCurrentStation();
+        dialFreq.textContent = station.freq;
+        stationName.textContent = station.name;
+        stationMeta.textContent = (station._currentTrackTitle ? ('Now Playing: ' + station._currentTrackTitle + ' · ') : '') + station.desc + ' · ' + station.region;
+        const shuffleTrackBtn = document.getElementById('shuffleTrackBtn');
+        if (shuffleTrackBtn) {
+          shuffleTrackBtn.classList.toggle('hidden', !(station.tracks && station.tracks.length > 1));
+        }
+        genreBadge.textContent = station.genre;
+        const stageTitleEl = document.getElementById('stageTitle');
+        if (stageTitleEl) {
+          stageTitleEl.textContent = 'Hydro-Jet Stage';
+        }
+        bitrateBadge.textContent = state.synthMode ? 'Built-in Ambient Synth' : station.bitrate;
+
+        const f = parseFloat(station.freq);
+        const pct = Math.max(4, Math.min(96, ((f - 88) / 20) * 100));
+        dialNeedle.style.left = pct + '%';
+
+        playBtn.classList.toggle('is-playing', state.isPlaying);
+        const boomboxConsole = document.getElementById('boomboxConsole');
+        if (boomboxConsole) boomboxConsole.classList.toggle('is-playing', state.isPlaying);
+        playIcon.classList.toggle('hidden', state.isPlaying);
+        pauseIcon.classList.toggle('hidden', !state.isPlaying);
+        playLabel.textContent = state.isPlaying ? 'Playing' : 'Listen';
+
+        statusLed.className = 'w-2 h-2 rounded-full';
+        stageLed.className = 'w-2 h-2 rounded-full';
+        const powerBtnEl = document.getElementById('powerBtn');
+        const powerLedEl = document.getElementById('powerLed');
+        const powerSubEl = document.getElementById('powerSubLabel');
+        if (powerBtnEl && powerLedEl && powerSubEl) {
+          powerBtnEl.classList.toggle('is-depressed', state.powerOn);
+          if (state.powerOn) {
+            powerLedEl.className = 'w-2 h-2 rounded-full bg-amber-400 shadow-[0_0_8px_#fbbf24]';
+            powerSubEl.className = 'text-[7px] font-mono-dial text-amber-300/90 mt-0.5';
+            powerSubEl.textContent = 'ON';
+          } else {
+            powerLedEl.className = 'w-2 h-2 rounded-full bg-zinc-700';
+            powerSubEl.className = 'text-[7px] font-mono-dial text-zinc-500 mt-0.5';
+            powerSubEl.textContent = 'OFF';
+          }
+        }
+        if (boomboxConsole) {
+          boomboxConsole.style.opacity = state.powerOn ? '1' : '0.45';
+          boomboxConsole.style.filter = state.powerOn ? 'none' : 'grayscale(0.45)';
+        }
+        if (!state.powerOn) {
+          statusLed.classList.add('bg-rose-500/70');
+          stageLed.classList.add('bg-rose-500/70');
+          statusText.textContent = 'Power Off — Standby';
+        } else if (!state.isPlaying) {
+          statusLed.classList.add('bg-stone-500');
+          stageLed.classList.add('bg-stone-500');
+          statusText.textContent = 'Ready — Choose a genre or press Listen';
+        } else if (state.synthMode) {
+          statusLed.classList.add('bg-emerald-400', 'animate-pulse-soft');
+          stageLed.classList.add('bg-emerald-400', 'animate-pulse-soft');
+          statusText.textContent = 'Playing Ambient Synth (' + station.genre + ')';
+        } else if (state.hasError) {
+          statusLed.classList.add('bg-rose-400');
+          stageLed.classList.add('bg-rose-400');
+          statusText.textContent = 'Stream unreachable — Try another or Synth Mode';
+        } else if (state.isBuffering) {
+          statusLed.classList.add('bg-amber-400', 'animate-pulse-soft');
+          stageLed.classList.add('bg-amber-400', 'animate-pulse-soft');
+          statusText.textContent = 'Tuning live stream...';
+        } else {
+          statusLed.classList.add('bg-emerald-400', 'animate-pulse-soft');
+          stageLed.classList.add('bg-emerald-400', 'animate-pulse-soft');
+          statusText.textContent = 'Live On Air';
+        }
+
+        if (synthDot) synthDot.className = 'w-2 h-2 rounded-full ' + (state.synthMode ? 'bg-amber-400' : 'bg-stone-500');
+        if (synthLabel) synthLabel.textContent = state.synthMode ? 'Mode: Ambient Synth' : 'Mode: Live Radio';
+      }
+
+      function renderTopStations() {
+        const bar = document.getElementById('topStationPills');
+        if (!bar) return;
+        document.querySelectorAll('.top-cat-btn').forEach(function (btn) {
+          const active = btn.getAttribute('data-top-cat') === state.topCat;
+          btn.className = 'top-cat-btn px-3 py-1 rounded-md font-sans text-xs sm:text-sm font-semibold border cursor-pointer transition ' +
+            (active ? 'bg-amber-500/20 text-amber-200 border-amber-500/40' : 'bg-zinc-900 text-zinc-300 border-zinc-700 hover:text-amber-200');
+        });
+        const list = STATIONS.filter(function (st) { return st.genre === state.topCat; });
+        bar.innerHTML = list.map(function (st) {
+          const active = st.id === state.currentId;
+          return '<button type="button" data-top-station="' + st.id + '" class="px-2 py-0.5 rounded-md text-[11px] font-semibold border transition cursor-pointer ' +
+            (active
+              ? 'bg-zinc-100 text-black border-amber-500 ring-1 ring-amber-400 shadow-sm'
+              : 'bg-zinc-300 text-black border-zinc-400 hover:bg-zinc-200') + '">' +
+            st.name +
+          '</button>';
+        }).join('');
+      }
+
+      function renderBrowser() {
+        renderTopStations();
+        favCount.textContent = state.favorites.length;
+
+        const inGenres = state.viewLevel === 'genres';
+        const arabicStageBg = document.getElementById('arabicStageBg');
+        if (arabicStageBg) {
+          const isArabicSection = !inGenres && state.filter === 'Arabic';
+          arabicStageBg.classList.toggle('hidden', !isArabicSection);
+        }
+        genreHubView.classList.toggle('hidden', !inGenres);
+        channelListView.classList.toggle('hidden', inGenres);
+        if (inGenres) return;
+
+        const headings = {
+          Jazz: 'Jazz Channels',
+          Classical: 'Classical Channels',
+          News: 'News & Talk Channels',
+          Arabic: 'Arabic Channels',
+          French: 'French Music Channels (Français)',
+          English: 'English Songs Channels',
+          favorites: 'Favorite Channels',
+          all: 'All Channels'
+        };
+        activeGenreHeading.textContent = headings[state.filter] || 'Channels';
+
+        let subOptions = [];
+        if (state.filter === 'Jazz') {
+          subOptions = ['all', 'Standards & Swing', 'Modern & Global'];
+        } else if (state.filter === 'Classical') {
+          subOptions = ['all', 'Masterworks', 'Symphonic & Chamber'];
+        } else if (state.filter === 'News') {
+          subOptions = ['all', 'Canadian News', 'World News'];
+        } else if (state.filter === 'Arabic') {
+          subOptions = ['all', 'Classic Arabic', 'Culture & Music', 'Arabic News'];
+        } else if (state.filter === 'French') {
+          subOptions = ['all', 'Pop & Chanson', 'World & Eclectic', 'Jazz & Concerts'];
+        } else if (state.filter === 'English') {
+          subOptions = ['all', 'Eclectic & Rock', 'Indie & Pop', '80s Classics', 'Lounge & Chill'];
+        }
+
+        subgenrePills.innerHTML = subOptions.map(function (sub) {
+          const active = state.subfilter === sub;
+          const label = sub === 'all' ? 'All ' + state.filter : sub;
+          return (
+            '<button type="button" data-subfilter="' + sub + '" ' +
+              'class="px-2.5 py-1 rounded-lg text-[11px] font-medium transition border ' +
+              (active
+                ? 'bg-amber-500/20 text-amber-200 border-amber-500/40'
+                : 'bg-stone-900/70 text-stone-400 border-stone-800 hover:text-stone-200') + '">' +
+              label +
+            '</button>'
+          );
+        }).join('');
+
+        const q = state.searchQuery.trim().toLowerCase();
+        const visible = STATIONS.filter(function (s) {
+          if (state.filter === 'favorites' && state.favorites.indexOf(s.id) < 0) return false;
+          if ((state.filter === 'Jazz' || state.filter === 'Classical' || state.filter === 'News' || state.filter === 'Arabic' || state.filter === 'French' || state.filter === 'English') && s.genre !== state.filter) return false;
+          if (state.subfilter !== 'all' && s.subgenre !== state.subfilter) return false;
+          if (q) {
+            const hay = (s.name + ' ' + s.desc + ' ' + s.region + ' ' + s.subgenre + ' ' + s.genre).toLowerCase();
+            if (hay.indexOf(q) < 0) return false;
+          }
+          return true;
+        });
+
+        if (visible.length === 0) {
+          channelGrid.innerHTML =
+            '<div class="col-span-full text-center py-8 text-sm text-stone-400 bg-stone-900/50 rounded-2xl border border-stone-800">' +
+            (state.filter === 'favorites' && state.favorites.length === 0
+              ? 'No favorite stations yet. Click the heart icon on any channel button to save it here.'
+              : 'No stations match your search. Try clearing the search box or switching sub-genres.') +
+            '</div>';
+          return;
+        }
+
+        channelGrid.innerHTML = visible.map(function (s) {
+          const active = s.id === state.currentId;
+          const isFav = state.favorites.indexOf(s.id) >= 0;
+          const isJazz = s.genre === 'Jazz';
+          const pillClass = isJazz
+            ? 'bg-amber-500/15 text-amber-300 border-amber-500/30'
+            : 'bg-sky-500/15 text-sky-300 border-sky-500/30';
+
+          return (
+            '<div data-station-id="' + s.id + '" role="button" tabindex="0" ' +
+              'class="preset-btn cursor-pointer rounded-2xl p-3.5 text-left flex flex-col justify-between gap-2.5 ' + (active ? 'is-active' : '') + '">' +
+              '<div class="flex items-start justify-between gap-2">' +
+                '<div class="flex items-center gap-2">' +
+                  '<span class="w-6 h-6 rounded-md bg-black/50 border border-stone-700 font-mono-dial text-xs font-semibold flex items-center justify-center ' + (active ? 'text-amber-300 border-amber-400/50' : 'text-stone-400') + '">' +
+                    s.preset +
+                  '</span>' +
+                  '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider border ' + pillClass + '">' +
+                    s.subgenre +
+                  '</span>' +
+                '</div>' +
+                '<button type="button" data-fav-id="' + s.id + '" title="Toggle Favorite" ' +
+                  'class="fav-btn p-1 rounded-md hover:bg-white/10 transition ' + (isFav ? 'text-rose-400' : 'text-stone-500 hover:text-stone-300') + '">' +
+                  '<svg class="w-4 h-4 ' + (isFav ? 'fill-current' : '') + '" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">' +
+                    '<path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />' +
+                  '</svg>' +
+                '</button>' +
+              '</div>' +
+              '<div>' +
+                '<div class="flex items-baseline justify-between gap-1">' +
+                  '<h3 class="font-semibold text-sm text-stone-100 truncate">' + s.name + '</h3>' +
+                  '<span class="font-mono-dial text-[11px] text-amber-400/90 shrink-0">' + s.freq + '</span>' +
+                '</div>' +
+                '<p class="text-xs text-stone-400 line-clamp-1 mt-0.5">' + s.desc + '</p>' +
+              '</div>' +
+              '<div class="flex items-center justify-between text-[10px] text-stone-500 pt-1 border-t border-white/5">' +
+                '<span>' + s.region + '</span>' +
+                '<span class="flex items-center gap-1 ' + (active && state.isPlaying ? 'text-emerald-400 font-medium' : '') + '">' +
+                  (active && state.isPlaying ? '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse-soft"></span> On Air' : 'Press to Tune') +
+                '</span>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join('');
+      }
+
+      document.querySelectorAll('[data-open-genre]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          openGenre(btn.getAttribute('data-open-genre'));
+        });
+      });
+
+      backToGenresBtn.addEventListener('click', function () {
+        playClickSound();
+        state.viewLevel = 'genres';
+        renderBrowser();
+      });
+
+      subgenrePills.addEventListener('click', function (e) {
+        const pill = e.target.closest('[data-subfilter]');
+        if (!pill) return;
+        playClickSound();
+        state.subfilter = pill.getAttribute('data-subfilter');
+        renderBrowser();
+      });
+
+      channelSearchInput.addEventListener('input', function () {
+        state.searchQuery = channelSearchInput.value;
+        renderBrowser();
+      });
+
+      channelGrid.addEventListener('click', function (e) {
+        const favBtn = e.target.closest('.fav-btn');
+        if (favBtn) {
+          toggleFavorite(favBtn.getAttribute('data-fav-id'), e);
+          return;
+        }
+        const card = e.target.closest('[data-station-id]');
+        if (card) {
+          const id = card.getAttribute('data-station-id');
+          if (id === state.currentId && state.isPlaying) {
+            pausePlayback();
+          } else {
+            tuneStation(id, true);
+          }
+        }
+      });
+
+      channelGrid.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') {
+          const card = e.target.closest('[data-station-id]');
+          if (card) {
+            e.preventDefault();
+            tuneStation(card.getAttribute('data-station-id'), true);
+          }
+        }
+      });
+
+      document.querySelectorAll('.top-cat-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          playClickSound();
+          state.topCat = btn.getAttribute('data-top-cat');
+          renderTopStations();
+        });
+      });
+      const topBarEl = document.getElementById('topStationPills');
+      if (topBarEl) {
+        topBarEl.addEventListener('click', function (e) {
+          const btn = e.target.closest('[data-top-station]');
+          if (btn) tuneStation(btn.getAttribute('data-top-station'), true);
+        });
+      }
+
+      const powerBtn = document.getElementById('powerBtn');
+      if (powerBtn) {
+        powerBtn.addEventListener('click', function () {
+          state.powerOn = !state.powerOn;
+          playPowerSwitchSound(state.powerOn);
+          if (!state.powerOn) {
+            pausePlayback();
+          } else {
+            renderDial();
+          }
+        });
+      }
+      playBtn.addEventListener('click', togglePlay);
+      prevBtn.addEventListener('click', function () { stepStation(-1); });
+      nextBtn.addEventListener('click', function () { stepStation(1); });
+
+      muteBtn.addEventListener('click', function () {
+        state.muted = !state.muted;
+        updateVolume();
+      });
+
+      volumeSlider.addEventListener('input', function () {
+        state.volume = Number(volumeSlider.value) / 100;
+        if (state.volume > 0 && state.muted) state.muted = false;
+        updateVolume();
+      });
+
+      if (synthModeBtn) synthModeBtn.addEventListener('click', function () {
+        playClickSound();
+        state.synthMode = !state.synthMode;
+        if (state.isPlaying) {
+          startPlayback();
+        } else {
+          renderDial();
+        }
+      });
+
+      let sleepInterval = null;
+      sleepSelect.addEventListener('change', function () {
+        if (sleepInterval) {
+          clearInterval(sleepInterval);
+          sleepInterval = null;
+        }
+        const mins = Number(sleepSelect.value);
+        state.sleepMinutes = mins;
+        state.sleepRemainingSec = mins * 60;
+        if (mins === 0) {
+          sleepCountdown.classList.add('hidden');
+          return;
+        }
+        sleepCountdown.classList.remove('hidden');
+        function tickSleep() {
+          const m = Math.floor(state.sleepRemainingSec / 60);
+          const s = state.sleepRemainingSec % 60;
+          sleepCountdown.textContent = String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+          if (state.sleepRemainingSec <= 0) {
+            clearInterval(sleepInterval);
+            sleepInterval = null;
+            sleepSelect.value = '0';
+            sleepCountdown.classList.add('hidden');
+            pausePlayback();
+          } else {
+            state.sleepRemainingSec--;
+          }
+        }
+        tickSleep();
+        sleepInterval = setInterval(tickSleep, 1000);
+      });
+
+      audio.addEventListener('loadedmetadata', function () {
+        if (state._seekRandomOnLoad && audio.duration && isFinite(audio.duration) && audio.duration > 30) {
+          state._seekRandomOnLoad = false;
+          try {
+            audio.currentTime = audio.duration * (0.08 + Math.random() * 0.55);
+          } catch (e) {}
+        }
+      });
+
+      audio.addEventListener('ended', function () {
+        const station = getCurrentStation();
+        if (station && station.tracks && station.tracks.length && state.isPlaying && !state.synthMode) {
+          state._seekRandomOnLoad = false;
+          pickRandomTrack(station);
+          startPlayback();
+        }
+      });
+
+      const shuffleTrackBtnEl = document.getElementById('shuffleTrackBtn');
+      if (shuffleTrackBtnEl) {
+        shuffleTrackBtnEl.addEventListener('click', function () {
+          const station = getCurrentStation();
+          if (station && station.tracks && station.tracks.length > 1) {
+            playClickSound();
+            state._seekRandomOnLoad = false;
+            pickRandomTrack(station);
+            if (state.isPlaying) {
+              startPlayback();
+            } else {
+              renderDial();
+            }
+          }
+        });
+      }
+
+      audio.addEventListener('playing', function () {
+        state.isBuffering = false;
+        state.hasError = false;
+        renderDial();
+        renderBrowser();
+      });
+
+      audio.addEventListener('waiting', function () {
+        if (state.isPlaying && !state.synthMode) {
+          state.isBuffering = true;
+          renderDial();
+        }
+      });
+
+      audio.addEventListener('error', function () {
+        if (state.isPlaying && !state.synthMode) {
+          state.isBuffering = false;
+          state.hasError = true;
+          renderDial();
+        }
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.target.tagName === 'TEXTAREA')) {
+          return;
+        }
+        if (e.code === 'Space') {
+          e.preventDefault();
+          togglePlay();
+        } else if (e.key === 'm' || e.key === 'M') {
+          state.muted = !state.muted;
+          updateVolume();
+        } else if (e.key === 'ArrowLeft') {
+          stepStation(-1);
+        } else if (e.key === 'ArrowRight') {
+          stepStation(1);
+        } else if (e.key >= '1' && e.key <= '8') {
+          const idx = Number(e.key) - 1;
+          if (STATIONS[idx]) tuneStation(STATIONS[idx].id, true);
+        }
+      });
+
+      // Unified Hydro-Jet + Synchronized Ballet Dancer Stage
+      const JET_COUNT = 11;
+      const stageState = {
+        jets: new Array(JET_COUNT).fill(0.08),
+        droplets: [],
+        smoothEnergy: 0,
+        smoothBass: 0,
+        smoothTreble: 0,
+        dancePhase: 0
+      };
+
+      function resizeStage() {
+        const rect = stageCanvas.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        stageCanvas.width = Math.max(1, Math.floor(rect.width * dpr));
+        stageCanvas.height = Math.max(1, Math.floor(rect.height * dpr));
+        stageCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      window.addEventListener('resize', resizeStage);
+
+      function animateStage(time) {
+        const station = getCurrentStation();
+        const isJazz = station.genre === 'Jazz';
+        const active = state.isPlaying && !state.hasError && !state.muted;
+
+        let bass = 0.08;
+        let energy = 0.08;
+        let treble = 0.08;
+        let hasLiveFFT = false;
+        const volFactor = state.muted ? 0 : Math.max(0, Math.min(1, state.volume));
+        if (!active || volFactor <= 0.001) {
+          bass = 0; treble = 0; energy = 0;
+        } else if (state.synthMode && analyser && freqData) {
+          analyser.getByteFrequencyData(freqData);
+          hasLiveFFT = true;
+          bass = ((freqData[0] + freqData[1] + freqData[2]) / (3 * 255));
+          treble = ((freqData[8] + freqData[10] + freqData[12]) / (3 * 255));
+          let sum = 0;
+          for (let k = 0; k < 16; k++) sum += freqData[k];
+          energy = (sum / (16 * 255));
+        } else {
+          const tempo = isJazz ? 0.0042 : 0.0031;
+          const rawBass = 0.25 + 0.75 * Math.pow(Math.abs(Math.sin(time * tempo)), 1.45);
+          const rawTreble = 0.20 + 0.80 * Math.abs(Math.sin(time * tempo * 2.25 + 0.8));
+          bass = rawBass * volFactor;
+          treble = rawTreble * volFactor;
+          energy = (rawBass * 0.6 + rawTreble * 0.4) * volFactor;
+        }
+
+        stageState.smoothBass += (bass - stageState.smoothBass) * 0.26;
+        stageState.smoothEnergy += (energy - stageState.smoothEnergy) * 0.22;
+        stageState.smoothTreble += (treble - stageState.smoothTreble) * 0.24;
+
+        // Sync Speaker Cones, Twin VU Needles & LED Meter Bar regardless of canvas visibility
+        const cones = document.querySelectorAll('.speaker-cone');
+        const coneScale = (active && volFactor > 0.001) ? (1 + stageState.smoothBass * 0.11) : 1;
+        const coneGlow = (active && volFactor > 0.001) ? Math.round(stageState.smoothBass * 18) : 0;
+        cones.forEach(function (c) {
+          c.style.transform = 'scale(' + coneScale.toFixed(4) + ')';
+          c.style.boxShadow = coneGlow > 1
+            ? ('inset 0 2px 6px rgba(255,255,255,0.22), 0 0 ' + coneGlow + 'px rgba(212,168,83,0.35)')
+            : '';
+        });
+
+        const vuL = document.getElementById('vuNeedleL');
+        const vuR = document.getElementById('vuNeedleR');
+        const ledBar = document.getElementById('ledMeterBar');
+        const lvlL = (active && volFactor > 0.001) ? Math.min(1, stageState.smoothBass * 0.75 + stageState.smoothEnergy * 0.35) : 0;
+        const lvlR = (active && volFactor > 0.001) ? Math.min(1, stageState.smoothTreble * 0.65 + stageState.smoothEnergy * 0.4) : 0;
+        if (vuL) vuL.style.transform = 'rotate(' + (-34 + lvlL * 68).toFixed(1) + 'deg)';
+        if (vuR) vuR.style.transform = 'rotate(' + (-34 + lvlR * 68).toFixed(1) + 'deg)';
+        if (ledBar) {
+          const segs = ledBar.querySelectorAll('.led-seg');
+          const avgLvl = (lvlL + lvlR) / 2;
+          const lit = (active && volFactor > 0.001) ? Math.round(avgLvl * segs.length) : 0;
+          segs.forEach(function (seg, i) {
+            if (i < lit) {
+              seg.style.opacity = '1';
+              seg.style.filter = 'brightness(1.15)';
+            } else {
+              seg.style.opacity = '0.38';
+              seg.style.filter = 'none';
+            }
+          });
+        }
+
+        const w = stageCanvas.clientWidth;
+        const h = stageCanvas.clientHeight;
+        if (w > 0 && h > 0) {
+          stageCtx.clearRect(0, 0, w, h);
+
+          if (active) {
+            stageState.dancePhase += 0.028 + stageState.smoothEnergy * 0.045;
+          }
+
+          // Base water pool glow
+          const poolGrad = stageCtx.createLinearGradient(0, h - 26, 0, h);
+          poolGrad.addColorStop(0, primaryGlow + '0.02)');
+          poolGrad.addColorStop(1, primaryGlow + (active ? '0.35)' : '0.10)'));
+          stageCtx.fillStyle = poolGrad;
+          stageCtx.fillRect(0, h - 26, w, 26);
+
+          // Draw Hydro-Jets behind dancer
+          const paddingX = 14;
+          const usableW = Math.max(30, w - paddingX * 2);
+          const spacing = usableW / JET_COUNT;
+          const nozzleY = h - 7;
+
+          for (let i = 0; i < JET_COUNT; i++) {
+            let target = 0.07 + 0.025 * Math.sin(time * 0.002 + i);
+            if (active) {
+              if (hasLiveFFT) {
+                const bin = Math.min(freqData.length - 1, i + 1);
+                target = Math.max(0.14, Math.min(0.88, (freqData[bin] / 255) * (0.5 + state.volume * 0.5)));
+              } else {
+                const wave = Math.sin(time * 0.0055 + i * 0.65) * 0.25;
+                const arch = 1 - Math.abs(i - (JET_COUNT - 1) / 2) / (JET_COUNT * 0.9);
+                target = Math.max(0.14, Math.min(0.88, (0.24 + stageState.smoothBass * 0.48 + wave) * arch * (0.45 + state.volume * 0.55)));
+              }
+            }
+
+            stageState.jets[i] += (target - stageState.jets[i]) * 0.22;
+            const jetH = Math.max(6, stageState.jets[i] * (h - 22));
+            const cx = paddingX + spacing * (i + 0.5);
+            const topY = nozzleY - jetH;
+
+            if (active && stageState.jets[i] > 0.38 && Math.random() < 0.28) {
+              stageState.droplets.push({
+                x: cx + (Math.random() - 0.5) * 4,
+                y: topY,
+                vx: (Math.random() - 0.5) * 1.3,
+                vy: -Math.random() * 2.0 - 0.4,
+                life: 1.0,
+                r: 1.1 + Math.random() * 1.4
+              });
+            }
+
+            const grad = stageCtx.createLinearGradient(0, topY, 0, nozzleY);
+            grad.addColorStop(0, jetTopColor);
+            grad.addColorStop(0.55, jetMidColor);
+            grad.addColorStop(1, jetBaseColor);
+
+            stageCtx.fillStyle = grad;
+            stageCtx.beginPath();
+            stageCtx.moveTo(cx - 4, nozzleY);
+            stageCtx.quadraticCurveTo(cx - 2, (nozzleY + topY) / 2, cx - 1.3, topY);
+            stageCtx.arc(cx, topY, 1.3, Math.PI, 0, false);
+            stageCtx.quadraticCurveTo(cx + 2, (nozzleY + topY) / 2, cx + 4, nozzleY);
+            stageCtx.closePath();
+            stageCtx.fill();
+
+            stageCtx.fillStyle = active ? jetTopColor : '#44403c';
+            stageCtx.beginPath();
+            stageCtx.arc(cx, nozzleY, 2.2, 0, Math.PI * 2);
+            stageCtx.fill();
+          }
+
+          // Update & draw water droplets
+          for (let d = stageState.droplets.length - 1; d >= 0; d--) {
+            const drop = stageState.droplets[d];
+            drop.x += drop.vx;
+            drop.y += drop.vy;
+            drop.vy += 0.13;
+            drop.life -= 0.032;
+            if (drop.life <= 0 || drop.y > h) {
+              stageState.droplets.splice(d, 1);
+              continue;
+            }
+            stageCtx.fillStyle = primaryGlow + (drop.life * 0.85).toFixed(2) + ')';
+            stageCtx.beginPath();
+            stageCtx.arc(drop.x, drop.y, drop.r, 0, Math.PI * 2);
+            stageCtx.fill();
+          }
+
+
+        }
+        requestAnimationFrame(animateStage);
+      }
+
+      updateVolume();
+      renderDial();
+      renderBrowser();
+      resizeStage();
+      requestAnimationFrame(animateStage);
+
+      // Cassette Style Switcher (TDK SA60 | MK-60 Vintage | Clear C-30)
+      const casShell = document.getElementById('cassetteShell');
+      const casTop = document.getElementById('cassetteTopLabel');
+      const casCenter = document.getElementById('cassetteCenterBand');
+      const casSpec = document.getElementById('cassetteSpecStrip');
+      const casSide = document.getElementById('casSideBadge');
+      const casNr = document.getElementById('casNrLabel');
+      const casBrand = document.getElementById('casBrandLeft');
+      const casBias = document.getElementById('casBiasText');
+      const casModel = document.getElementById('casModelCode');
+      const casEq = document.getElementById('casEqBadge');
+
+      function applyCassetteStyle(styleKey) {
+        document.querySelectorAll('.cas-style-btn').forEach(function (b) {
+          const active = b.getAttribute('data-cassette') === styleKey;
+          b.className = 'cas-style-btn px-1.5 py-0.5 rounded cursor-pointer ' +
+            (active ? 'bg-amber-500/20 text-amber-200 border border-amber-500/40' : 'bg-stone-900 text-stone-400 border border-stone-700 hover:text-stone-200');
+        });
+        if (!casShell) return;
+        if (styleKey === 'mk60') {
+          casShell.className = 'cassette-shell-grid relative w-full max-w-[315px] aspect-[100/63] rounded-[10px] border border-zinc-600/80 shadow-[0_12px_28px_rgba(0,0,0,0.9),inset_0_1px_0_rgba(255,255,255,0.18)] px-3 pt-2.5 pb-1 flex flex-col justify-between select-none overflow-hidden';
+          if (casTop) casTop.className = 'mx-2 rounded-t-[5px] rounded-b-[2px] bg-gradient-to-b from-[#efe3c8] to-[#dcc89d] border border-amber-900/40 px-2.5 py-1 shadow-inner flex flex-col gap-0.5';
+          casCenter.className = 'mx-2 rounded-[5px] bg-gradient-to-b from-[#2f2b27] via-[#1f1c19] to-[#151311] border border-stone-600/80 px-2.5 py-1.5 shadow-inner flex flex-col gap-1';
+          casSpec.className = 'flex items-center justify-between rounded-[3px] bg-gradient-to-r from-[#e8d9b5] via-[#decba0] to-[#d2ba88] px-2 py-0.5 border border-amber-900/40';
+          if (casSide) casSide.textContent = '1991';
+          if (casNr) casNr.textContent = 'Fe · МЭК I';
+          casBrand.textContent = 'MK·60·6';
+          casBrand.className = 'text-[8px] font-bold tracking-[0.14em] text-stone-900';
+          casBias.textContent = 'Normal Bias';
+          casBias.className = 'text-[6.5px] font-semibold text-stone-700';
+          casModel.textContent = 'Fe';
+          casModel.className = 'text-[8.5px] font-extrabold tracking-wide text-orange-700';
+          casEq.textContent = '120μs';
+          casEq.className = 'text-[6px] font-mono-dial text-stone-800 border border-stone-600/60 px-1 rounded-[2px]';
+        } else if (styleKey === 'clear') {
+          casShell.className = 'cassette-shell-clear relative w-full max-w-[315px] aspect-[100/63] rounded-[10px] border border-slate-300/45 px-3 pt-2.5 pb-1 flex flex-col justify-between select-none overflow-hidden';
+          if (casTop) casTop.className = 'mx-2 rounded-t-[5px] rounded-b-[2px] bg-white border border-red-600/80 px-2.5 py-1 shadow-inner flex flex-col gap-0.5';
+          casCenter.className = 'mx-2 rounded-[5px] bg-gradient-to-b from-[#dc2626] via-[#ef4444] to-[#b91c1c] border border-red-400/70 px-2.5 py-1.5 shadow-inner flex flex-col gap-1';
+          casSpec.className = 'flex items-center justify-between rounded-[3px] bg-white px-2 py-0.5 border border-red-600/80';
+          if (casSide) casSide.textContent = 'A';
+          if (casNr) casNr.textContent = 'INDEX';
+          casBrand.textContent = 'CLEAR SHELL';
+          casBrand.className = 'text-[7.5px] font-bold tracking-[0.12em] text-red-700';
+          casBias.textContent = 'Low Noise';
+          casBias.className = 'text-[6.5px] font-semibold text-zinc-700';
+          casModel.textContent = 'C-30';
+          casModel.className = 'text-[8.5px] font-extrabold tracking-wide text-zinc-900';
+          casEq.textContent = 'STEREO';
+          casEq.className = 'text-[6px] font-mono-dial text-red-700 border border-red-500/60 px-1 rounded-[2px]';
+        } else {
+          casShell.className = 'cassette-shell-grid relative w-full max-w-[315px] aspect-[100/63] rounded-[10px] border border-zinc-600/80 shadow-[0_12px_28px_rgba(0,0,0,0.9),inset_0_1px_0_rgba(255,255,255,0.18)] px-3 pt-2.5 pb-1 flex flex-col justify-between select-none overflow-hidden';
+          if (casTop) casTop.className = 'mx-2 rounded-t-[5px] rounded-b-[2px] bg-gradient-to-b from-[#f5f4f0] to-[#e4e2dc] border border-zinc-500/70 px-2.5 py-1 shadow-inner flex flex-col gap-0.5';
+          casCenter.className = 'mx-2 rounded-[5px] bg-gradient-to-b from-[#232327] via-[#17171a] to-[#111113] border border-zinc-600/80 px-2.5 py-1.5 shadow-inner flex flex-col gap-1';
+          casSpec.className = 'flex items-center justify-between rounded-[3px] bg-gradient-to-r from-[#e5e5e7] via-[#d4d4d8] to-[#27272a] px-2 py-0.5 border border-zinc-500/60';
+          if (casSide) casSide.textContent = 'A';
+          if (casNr) casNr.textContent = 'N.R. [ ] IN [ ] OUT';
+          casBrand.textContent = '◈ TDK';
+          casBrand.className = 'text-[8px] font-bold tracking-[0.14em] text-zinc-900';
+          casBias.textContent = 'High Bias';
+          casBias.className = 'text-[6.5px] font-semibold text-zinc-200';
+          casModel.textContent = 'SA60';
+          casModel.className = 'text-[8.5px] font-extrabold tracking-wide text-orange-400';
+          casEq.textContent = '70μs EQ';
+          casEq.className = 'text-[6px] font-mono-dial text-zinc-300 border border-zinc-500/60 px-1 rounded-[2px]';
+        }
+      }
+
+      document.querySelectorAll('.cas-style-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          applyCassetteStyle(btn.getAttribute('data-cassette'));
+        });
+      });
+
+      const casStationEl = document.getElementById('cassetteStationLabel');
+      const obsTitle = document.getElementById('stationName');
+      if (casStationEl && obsTitle && typeof MutationObserver !== 'undefined') {
+        new MutationObserver(function () {
+          casStationEl.textContent = obsTitle.textContent || 'Friends Table · Stereo';
+        }).observe(obsTitle, { childList: true, characterData: true, subtree: true });
+      }
+
+      // Realistic VU Meter, LED Bar, Tape Counter, Tuning Knob & Stop/Pause Deck Controls
+      (function () {
+        var vuL = document.getElementById('vuNeedleL');
+        var vuR = document.getElementById('vuNeedleR');
+        var ledBar = document.getElementById('ledMeterBar');
+        var knobBtn = document.getElementById('tuningKnobBtn');
+        var stopBtn = document.getElementById('stopBtn');
+        var pauseDeckBtn = document.getElementById('pauseDeckBtn');
+        var recBtn = document.getElementById('recDummyBtn');
+        var tick = 0;
+
+        if (knobBtn) {
+          knobBtn.addEventListener('click', function () {
+            var next = document.getElementById('nextBtn');
+            if (next) next.click();
+          });
+        }
+        if (stopBtn) {
+          stopBtn.addEventListener('click', function () {
+            if (state.isPlaying) {
+              var pb = document.getElementById('playBtn');
+              if (pb) pb.click();
+            }
+          });
+        }
+        if (pauseDeckBtn) {
+          pauseDeckBtn.addEventListener('click', function () {
+            if (state.isPlaying) {
+              var pb = document.getElementById('playBtn');
+              if (pb) pb.click();
+            }
+          });
+        }
+        if (recBtn) {
+          recBtn.addEventListener('click', function () {
+            playClickSound();
+          });
+        }
+
+        setInterval(function () {
+          tick += 1;
+          var active = state.isPlaying && !state.hasError;
+        }, 120);
+      })();
+
+    })();
+  </script>
+</body>
+</html>
